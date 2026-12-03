@@ -15,3 +15,21 @@
   #groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #groups button{text-align:left}
 }
+.views{display:flex;gap:8px;margin-bottom:14px}
+.views button{flex:1}
+.views [aria-pressed=true],.actions [aria-pressed=true]{border-color:var(--green);color:var(--green)}
+[hidden]{display:none!important}
+#search{display:block;width:100%;margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#292f28;color:var(--text);font:inherit}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.check input{accent-color:var(--green);width:20px;height:20px}
+.preset-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:55vh;overflow:auto}
+.preset-list li{display:grid;grid-template-columns:1fr auto;gap:6px}
+.preset-list button:first-child{text-align:left}
+.preset-list [aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.stage-pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stage-pads button{min-height:110px;padding:8px;overflow-wrap:anywhere}
+.stage-pads strong,.stage-pads span{display:block}
+.stage-pads [aria-pressed=true]{background:var(--green);color:#17200c}
+#stage-assign label{display:grid;gap:6px;margin:10px 0}
+#stage-assign select,#song{min-width:0;max-width:100%}
+@media(max-width:520px){.stage-pads button{font-size:.88rem}}

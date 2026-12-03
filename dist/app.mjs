@@ -1,10 +1,13 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=5';
-import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=5';
-import {groups,parameters} from './parameters.mjs?v=5';
+import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=6';
+import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=6';
+import {groups,parameters} from './parameters.mjs?v=6';
+import {names,favorites,songs,save,normalize} from './library.mjs?v=6';
 const $=id=>document.getElementById(id);
 let selectedGroup='Timbre';
 const demo=['Clean de estúdio','Crunch vintage','Lead aberto'];
-const names=new Map(), changed=new Map();
+const changed=new Map();
+let comparison=null,view='editor',songIndex=0,scanning=false,stopScan=false;
+const assignments=['Clean','Base','Solo'];
 let connection,busy=false,index=0,active=null,loaded=[];
 const status=message=>{$('status').textContent=message;};
 const slot=value=>'ABC'[value%3];
@@ -28,7 +31,9 @@ function render(){
   $('connect').textContent=connection?'Desconectar':'Conectar pedaleira';
   $('connect').disabled=$('bank').disabled=$('reload').disabled=busy;
   $('scan').disabled=busy||!connection;
-  renderControls();
+  if(view==='editor') renderControls();
+  if(view==='library') renderLibrary();
+  if(view==='stage') renderStage();
 }
 function currentValue(id){
   return changed.get(id)??(connection?loaded[id]:parameters[id][3]);
@@ -37,7 +42,14 @@ function renderActions(){
   $('pending').textContent=changed.size
     ? changed.size+(changed.size===1?' ajuste pendente':' ajustes pendentes')
     : 'Nenhum ajuste pendente';
-  $('apply').disabled=busy||!connection||active!==index||!changed.size;
+  const ready=!busy&&connection&&active===index;
+  $('apply').disabled=!ready||!changed.size||comparison?.side==='A';
+  $('undo').disabled=busy||!changed.size;
+  for(const side of ['A','B']){
+    const button=$('compare-'+side.toLowerCase());
+    button.disabled=!ready||!comparison||Boolean(changed.size)||comparison.side===side;
+    button.setAttribute('aria-pressed',String(comparison?.side===side));
+  }
 }
 function edit(id,value){
   const previous=connection?loaded[id]:parameters[id][3];
@@ -64,7 +76,7 @@ function renderControls(){
     input.id='param-'+id;
     const raw=currentValue(id);
     const available=Number.isFinite(raw)&&raw>=min-.0001&&raw<=max+.0001&&(!choices||Number.isInteger(raw));
-    const editable=!connection||(available&&active===index);
+    const editable=(!connection||(available&&active===index))&&comparison?.side!=='A';
     if(choices){
       for(const [value,text] of choices.entries()) input.add(new Option(text,value));
       if(!available) input.add(new Option('Indisponível',''));
@@ -114,7 +126,10 @@ async function readIndex(){
 }
 async function readPreset(value){
   const result=parsePreset(await connection.request(details(value),0x304));
-  if(result.name) names.set(value,result.name);
+  if(result.name){
+    names.set(value,result.name);
+    save('pedal.names',[...names]);
+  }
   return result;
 }
 async function load(value,activate){
@@ -122,6 +137,7 @@ async function load(value,activate){
   index=value;
   $('bank').value=Math.floor(index/3);
   changed.clear();
+  comparison=null;
   loaded=[];
   if(!connection) return;
   if(activate&&await readIndex()!==value){
@@ -139,6 +155,7 @@ async function connect(){
   const transport=await openTransport();
   const current=new Connection(transport,()=>{
     active=null;
+    comparison=null;
     status('O estado da pedaleira mudou. Recarregue o preset para conferir.');
     if(!busy) render();
   },closed=>{
@@ -146,7 +163,7 @@ async function connect(){
     connection=null;
     active=null;
     loaded=[];
-    names.clear();
+    comparison=null;
     changed.clear();
     status('Modo demonstração · conexão USB encerrada.');
     render();
@@ -174,21 +191,176 @@ $('scan').onclick=()=>run(async()=>{
   for(let value=first;value<first+3;value++) await readPreset(value);
   status('Consulta dos nomes do banco concluída.');
 });
-$('apply').onclick=()=>run(async()=>{
+async function sendAdjustments(settings){
+  try{await writeAdjustments(settings);}
+  catch(error){active=null;comparison=null;throw error;}
+}
+async function writeAdjustments(settings){
   if(await readIndex()!==index||active!==index){
     active=null;
+    comparison=null;
     throw Error('O preset ativo mudou. Recarregue antes de aplicar.');
   }
-  for(const [id,value] of [...changed].sort(([a],[b])=>a-b)){
+  for(const [id,value] of [...settings].sort(([a],[b])=>a-b)){
     if(active!==index) throw Error('O estado da pedaleira mudou durante o envio. Recarregue para conferir.');
     await connection.send(parameter(id,value));
   }
   const result=await readPreset(index);
-  const verified=[...changed].every(([id,value])=>Math.abs(result.values[id]-value)<.06);
   loaded=result.values;
-  if(verified){
-    changed.clear();
-    status('Ajustes conferidos na TONEX. Segure PRESET na pedaleira para gravar.');
-  }else status('Ajustes enviados. Confira o som e os controles na TONEX antes de gravar.');
+  if(active!==index||![...settings].every(([id,value])=>Math.abs(loaded[id]-value)<.06)){
+    active=null;
+    comparison=null;
+    throw Error('A TONEX não confirmou todos os ajustes. Recarregue e confira o som antes de gravar.');
+  }
+}
+$('apply').onclick=()=>run(async()=>{
+  const original=new Map(comparison?.original);
+  const adjusted=new Map(comparison?.adjusted);
+  for(const [id,value] of changed){
+    if(!original.has(id)) original.set(id,loaded[id]);
+    adjusted.set(id,value);
+  }
+  await sendAdjustments(changed);
+  comparison={original,adjusted,side:'B'};
+  changed.clear();
+  status('Ajustes conferidos. Compare A e B antes de gravar na TONEX.');
 });
+$('undo').onclick=()=>{changed.clear();renderControls();};
+for(const side of ['A','B']){
+  $('compare-'+side.toLowerCase()).onclick=()=>run(async()=>{
+    const pair=comparison;
+    await sendAdjustments(side==='A'?pair.original:pair.adjusted);
+    pair.side=side;
+    status(side==='A'?'A · Ajustes originais na TONEX.':'B · Ajustes novos na TONEX. Segure PRESET para gravar.');
+  });
+}
+
+const slotCode=value=>bank(value)+slot(value);
+function switchView(next){
+  view=next;
+  for(const id of ['editor','library','stage']){
+    $(id+'-view').hidden=id!==view;
+    $('view-'+id).setAttribute('aria-pressed',String(id===view));
+  }
+  render();
+}
+for(const id of ['editor','library','stage']) $('view-'+id).onclick=()=>switchView(id);
+
+function renderLibrary(){
+  const search=normalize($('search').value);
+  const list=$('library-list');
+  list.replaceChildren();
+  $('scan-all').disabled=busy||!connection;
+  $('stop-scan').hidden=!scanning;
+  for(let i=0;i<150;i++){
+    if(($('favorites-only').checked&&!favorites.has(i))||
+      !normalize(slotCode(i)+' '+name(i)).includes(search)) continue;
+    const row=document.createElement('li');
+    const open=document.createElement('button');
+    open.textContent=slotCode(i)+' · '+name(i);
+    open.disabled=busy;
+    open.onclick=()=>run(async()=>{await load(i,true);switchView('editor');});
+    const star=document.createElement('button');
+    star.textContent=favorites.has(i)?'★':'☆';
+    star.setAttribute('aria-label','Favorito '+slotCode(i));
+    star.setAttribute('aria-pressed',String(favorites.has(i)));
+    star.onclick=()=>{
+      if(favorites.has(i)) favorites.delete(i);
+      else favorites.add(i);
+      save('pedal.favorites',[...favorites]);
+      star.textContent=favorites.has(i)?'★':'☆';
+      star.setAttribute('aria-pressed',String(favorites.has(i)));
+      if($('favorites-only').checked) renderLibrary();
+    };
+    row.append(open,star);
+    list.append(row);
+  }
+  if(!list.children.length){
+    const empty=document.createElement('li');
+    empty.textContent='Nenhum preset encontrado.';
+    list.append(empty);
+  }
+  if(!scanning) $('library-progress').textContent=names.size+' de 150 nomes no celular.';
+}
+$('search').oninput=$('favorites-only').onchange=renderLibrary;
+$('stop-scan').onclick=()=>{stopScan=true;};
+$('scan-all').onclick=()=>run(async()=>{
+  scanning=true;
+  stopScan=false;
+  try{
+    for(let i=0;i<150&&!stopScan;i++){
+      $('library-progress').textContent='Lendo '+(i+1)+' de 150 · '+slotCode(i);
+      await readPreset(i);
+    }
+    status(stopScan?'Leitura interrompida. Os nomes já lidos foram guardados.':'Leitura da biblioteca concluída.');
+  }finally{scanning=false;$('stop-scan').hidden=true;}
+});
+
+function renderStage(){
+  const song=songs[songIndex];
+  $('song').replaceChildren(...songs.map((item,i)=>new Option(item.title,i)));
+  $('song').value=songIndex;
+  $('stage-active').textContent=active===null?'Nenhum slot confirmado na TONEX.':'Ativo · '+slotCode(active)+' · '+name(active);
+  $('stage-pads').replaceChildren();
+  $('stage-assign').replaceChildren();
+  for(const [i,label] of assignments.entries()){
+    const value=song.slots[i];
+    const button=document.createElement('button');
+    const title=document.createElement('strong');
+    const detail=document.createElement('span');
+    title.textContent=label;
+    detail.textContent=value===null?'Sem preset':slotCode(value)+' · '+name(value);
+    button.disabled=busy||!connection||value===null;
+    button.setAttribute('aria-pressed',String(active!==null&&active===value));
+    button.append(title,detail);
+    button.onclick=()=>run(()=>load(value,true));
+    $('stage-pads').append(button);
+    const field=document.createElement('label');
+    const choices=document.createElement('select');
+    field.textContent=label;
+    choices.add(new Option('Sem preset',''));
+    for(let j=0;j<150;j++) choices.add(new Option(slotCode(j)+' · '+name(j),j));
+    choices.value=value??'';
+    choices.disabled=busy;
+    choices.onchange=()=>{
+      song.slots[i]=choices.value===''?null:Number(choices.value);
+      save('pedal.songs',songs);
+      renderStage();
+    };
+    field.append(choices);
+    $('stage-assign').append(field);
+  }
+}
+$('song').onchange=()=>{songIndex=Number($('song').value);renderStage();};
+$('new-song').onclick=()=>{
+  const title=prompt('Nome da música')?.trim();
+  if(!title) return;
+  songIndex=songs.push({title,slots:[null,null,null]})-1;
+  save('pedal.songs',songs);
+  $('stage-config').open=true;
+  renderStage();
+};
+$('rename-song').onclick=()=>{
+  const title=prompt('Nome da música',songs[songIndex].title)?.trim();
+  if(!title) return;
+  songs[songIndex].title=title;
+  save('pedal.songs',songs);
+  renderStage();
+};
+
+let installation;
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installation=event;
+  $('install').hidden=false;
+});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
+$('install').onclick=async()=>{
+  if(!installation) return;
+  const promptEvent=installation;
+  installation=null;
+  $('install').hidden=true;
+  await promptEvent.prompt();
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
