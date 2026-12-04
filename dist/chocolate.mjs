@@ -1,5 +1,5 @@
-import {read,save,validSlot} from './library.mjs?v=9';
-import {midiCommands} from './midi.mjs?v=9';
+import {read,save,validSlot} from './library.mjs?v=10';
+import {midiCommands} from './midi.mjs?v=10';
 
 const key='pedal.chocolate-plan';
 const buttons=['A','B','C','D'];

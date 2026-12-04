@@ -1,4 +1,4 @@
-import {Decoder,frame} from './protocol.mjs?v=9';
+import {Decoder,frame} from './protocol.mjs?v=10';
 const filter={vendorId:0x1963,productId:0x0068};
 export class ReplyTimeout extends Error {}
 const stages=new Map([[2,'identificação'],[0x301,'estado da pedaleira'],[0x304,'leitura do preset']]);

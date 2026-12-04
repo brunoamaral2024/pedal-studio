@@ -61,3 +61,19 @@
 #chocolate-summary{display:block;width:100%;margin-top:8px}
 #chocolate-copy-status{align-self:center}
 @media(max-width:520px){.chocolate-buttons{grid-template-columns:1fr}}
+.editor .preset{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 16px;align-items:center}
+.preset-identity{min-width:0;flex:1}
+.editor .preset h2{font-size:clamp(1rem,4vw,1.7rem);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+.editor .preset .eyebrow{margin:0 0 4px}
+.editor #apply{flex-shrink:0}
+#groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#groups button{display:grid;justify-items:center;align-content:center;gap:5px;padding:6px 3px;color:var(--text);min-width:0;overflow-wrap:anywhere;text-align:center}
+#groups button[aria-pressed=true]{background:#28351b;color:var(--green);border-color:var(--green)}
+.group-drawing{width:66px;max-width:95%;height:50px}
+.group-drawing svg{width:100%;height:100%;display:block}
+.control-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.control input[type=number]{width:4.85rem;min-height:40px;background:#292f28;border:1px solid var(--line);color:var(--green);border-radius:6px;padding:4px;font:inherit;text-align:right}
+.control input[type=number]:disabled{opacity:.5}
+.midi-last{background:#29351d;color:var(--green);padding:10px;border-radius:8px}
+#monitor-history:empty{display:none}
+@media(max-width:480px){.editor #apply{font-size:.83rem;padding:7px}.control-heading{flex-wrap:wrap} #groups button{font-size:.74rem} .group-drawing{height:41px}}

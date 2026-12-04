@@ -3,8 +3,8 @@ export function read(key,fallback){
   catch{return fallback;}
 }
 export function save(key,data){
-  try{localStorage.setItem(key,JSON.stringify(data));}
-  catch{/* The current session still works if storage is unavailable. */}
+  try{localStorage.setItem(key,JSON.stringify(data));return true;}
+  catch{return false;}
 }
 export const validSlot=value=>Number.isInteger(value)&&value>=0&&value<150;
 export const names=new Map(read('pedal.names',[]).filter?.(

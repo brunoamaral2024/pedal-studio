@@ -1,9 +1,11 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=9';
-import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=9';
-import {groups,parameters} from './parameters.mjs?v=9';
-import {names,favorites,songs,save,normalize} from './library.mjs?v=9';
-import {midiGroups,midiCommands} from './midi.mjs?v=9';
-import {initChocolatePlanner} from './chocolate.mjs?v=9';
+import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=10';
+import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
+import {groups,parameters} from './parameters.mjs?v=10';
+import {names,favorites,songs,save,normalize} from './library.mjs?v=10';
+import {midiGroups,midiCommands} from './midi.mjs?v=10';
+import {initChocolatePlanner} from './chocolate.mjs?v=10';
+import {exportBackup,mergeBackup} from './backup.mjs?v=10';
+import {initMidiMonitor} from './monitor.mjs?v=10';
 const $=id=>document.getElementById(id);
 let selectedGroup='Timbre';
 const demo=['Clean de estúdio','Crunch vintage','Lead aberto'];
@@ -63,7 +65,7 @@ function edit(id,value){
 function renderControls(){
   renderActions();
   for(const button of $('groups').children){
-    button.setAttribute('aria-pressed',String(button.textContent===selectedGroup));
+    button.setAttribute('aria-pressed',String(button.dataset.group===selectedGroup));
     button.disabled=busy;
   }
   $('controls').replaceChildren();
@@ -74,7 +76,7 @@ function renderControls(){
     const box=document.createElement('div');
     const input=document.createElement(choices?'select':'input');
     const caption=document.createElement('label');
-    const output=document.createElement('output');
+    const exact=document.createElement('input');
     box.className='control';
     input.id='param-'+id;
     const raw=currentValue(id);
@@ -90,28 +92,74 @@ function renderControls(){
       input.max=max;
       input.step=.1;
       input.value=available?raw:defaultValue;
-      output.textContent=editable?input.value:'—';
-      caption.append(output);
+      exact.type='number';
+      exact.inputMode='decimal';
+      exact.min=min;
+      exact.max=max;
+      exact.step=.1;
+      exact.value=editable?input.value:'';
+      exact.placeholder='—';
+      exact.setAttribute('aria-label',label+' · valor exato');
+      exact.disabled=busy||!editable;
+      exact.onchange=()=>{
+        const value=exact.valueAsNumber;
+        if(Number.isFinite(value)&&value>=min&&value<=max){
+          input.value=value;
+          edit(id,Number(input.value));
+        }
+        exact.value=input.value;
+      };
+
     }
     input.disabled=busy||!editable;
     caption.htmlFor=input.id;
     caption.prepend(document.createTextNode(label));
     input.oninput=()=>{
-      if(!choices) output.textContent=input.value;
+      if(!choices) exact.value=input.value;
       edit(id,Number(input.value));
       if(group.type===id){
         renderControls();
         $(input.id).focus();
       }
     };
-    box.append(caption,input);
+    const heading=document.createElement('div');
+    heading.className='control-heading';
+    heading.append(caption);
+    if(!choices) heading.append(exact);
+    box.append(heading,input);
     $('controls').append(box);
   }
+}
+const groupArt={
+  Timbre:['#d0ff6d','amp'], EQ:['#91d7ff','eq'], Gate:['#b5a5ff','gate'],
+  Compressor:['#ffc485','compressor'], VIR:['#a8dfaa','cab'], Reverb:['#e6a4ff','reverb'],
+  'Modulação':['#ffa5b4','mod'], Delay:['#ffdc77','delay']
+};
+function groupDrawing(title){
+  const [color,kind]=groupArt[title];
+  const template=document.createElement('span');
+  template.className='group-drawing';
+  template.setAttribute('aria-hidden','true');
+  if(kind==='amp'||kind==='cab'){
+    const panel=kind==='amp'
+      ? '<path d="M11 15h50v11H11z" fill="#32392e"/><circle cx="17" cy="20" r="2"/><circle cx="24" cy="20" r="2"/><circle cx="31" cy="20" r="2"/><path d="M48 20h7" stroke="currentColor"/>'
+      : '';
+    template.innerHTML='<svg viewBox="0 0 72 58" style="color:'+color+'"><rect x="6" y="10" width="60" height="43" rx="6" fill="#141714" stroke="currentColor" stroke-width="2"/><rect x="11" y="'+(kind==='amp'?29:15)+'" width="50" height="'+(kind==='amp'?19:33)+'" rx="3" fill="#32392e"/><path d="M14 33h44m-44 5h44m-44 5h44" stroke="currentColor" opacity=".55"/>'+panel+'<path d="M27 9V5h18v4M15 53v3m42-3v3" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+  }else{
+    const marks={
+      eq:'M25 28v8m7-11v14m8-10v9m7-14v13',gate:'M24 34h9v-9h14v9',
+      compressor:'M24 35l11-10h13',reverb:'M25 32q6-13 11 0t11 0',
+      mod:'M24 33q5-12 10 0t12 0',delay:'M24 30h4m3 2h4m3 2h4m3 2h4'
+    };
+    template.innerHTML='<svg viewBox="0 0 72 58" style="color:'+color+'"><rect x="18" y="4" width="36" height="50" rx="6" fill="#141714" stroke="currentColor" stroke-width="2"/><path d="M22 10h28v12H22z" fill="currentColor" opacity=".2"/><circle cx="27" cy="16" r="4" fill="currentColor"/><circle cx="36" cy="16" r="4" fill="currentColor"/><circle cx="45" cy="16" r="4" fill="currentColor"/><path d="'+marks[kind]+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="46" r="4" fill="#32392e" stroke="currentColor"/></svg>';
+  }
+  return template;
 }
 for(const title of Object.keys(groups)){
   const button=document.createElement('button');
   button.type='button';
-  button.textContent=title;
+  button.dataset.group=title;
+  button.append(groupDrawing(title),document.createTextNode(title));
   button.onclick=()=>{selectedGroup=title;renderControls();};
   $('groups').append(button);
 }
@@ -385,6 +433,35 @@ function renderMidi(){
 for(const group of Object.keys(midiGroups)) $('midi-group').add(new Option(group,group));
 $('midi-search').oninput=$('midi-group').onchange=renderMidi;
 $('midi-reference').ontoggle=()=>{if($('midi-reference').open) renderMidi();};
+
+function downloadBackup(){
+  const file=new Blob([JSON.stringify(exportBackup(),null,2)+'\n'],{type:'application/json'});
+  const url=URL.createObjectURL(file);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='pedal-studio-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('backup-status').textContent='Backup exportado.';
+}
+$('backup-export').onclick=downloadBackup;
+$('backup-import').onclick=()=>$('backup-file').click();
+$('backup-file').onchange=async()=>{
+  const file=$('backup-file').files[0];
+  if(!file) return;
+  try{
+    if(file.size>2_000_000) throw Error('O arquivo de backup é grande demais (máximo de 2 MB).');
+    let data;
+    try{data=JSON.parse(await file.text());}
+    catch{throw Error('Não foi possível ler o arquivo JSON.');}
+    const result=mergeBackup(data);
+    $('backup-status').textContent='Adicionados '+result.names+' nomes, '+result.favorites+' favoritos e '+result.songs+' músicas.'+
+      (result.persisted?'':' O navegador não conseguiu persistir todos os dados.');
+    render();
+  }catch(error){$('backup-status').textContent=error.message;}
+  finally{$('backup-file').value='';}
+};
+initMidiMonitor();
 
 let installation;
 window.addEventListener('beforeinstallprompt',event=>{

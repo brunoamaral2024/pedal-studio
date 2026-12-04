@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=9"><script type="module" src="app.mjs?v=9"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=10"><script type="module" src="app.mjs?v=10"></script></head>
 <body><header><div class="brand"><span aria-hidden="true">▥</span> Pedal Studio</div><button id="install" hidden>Instalar app</button></header>
 <main><section class="intro"><div><p class="eyebrow">EDITOR USB INDEPENDENTE</p><h1>Seus timbres,<br>direto na pedaleira<span>.</span></h1><p>Abra um preset da TONEX Pedal grande e ajuste o som pelo navegador.</p></div><button id="connect" class="primary">Conectar pedaleira</button></section>
 <div class="connection" role="status" id="status">Modo demonstração · nenhum comando será enviado.</div>
 <nav class="views" aria-label="Modo do aplicativo"><button id="view-editor" aria-pressed="true">Editor</button><button id="view-library" aria-pressed="false">Biblioteca</button><button id="view-stage" aria-pressed="false">Palco</button><button id="view-chocolate" aria-pressed="false">Chocolate Plus</button></nav>
 <div id="editor-view"><a class="jump" href="#editor">Abrir controles do timbre</a>
 <div class="layout"><section class="panel library"><h2>Presets</h2><label for="bank">Banco</label><select id="bank"></select><div id="slots"></div><button id="scan" disabled>Ler nomes deste banco</button></section>
-<section class="panel editor" id="editor"><div class="preset"><div><p class="eyebrow" id="position">BANCO 01 / A</p><h2 id="name">Clean de estúdio</h2></div><span id="mode">Demonstração</span></div>
-<nav id="groups" aria-label="Grupos de parâmetros"></nav><div id="controls"></div><p id="pending" aria-live="polite"></p><div class="actions"><button class="primary" id="apply" disabled>Aplicar na pedaleira</button><button id="undo">Desfazer ajustes pendentes</button><button id="reload">Recarregar preset</button></div><div class="actions" aria-label="Comparação A/B"><button id="compare-a" aria-pressed="false">A · Original</button><button id="compare-b" aria-pressed="false">B · Ajustado</button></div></section></div>
+<section class="panel editor" id="editor"><div class="preset"><div class="preset-identity"><p class="eyebrow" id="position">BANCO 01 / A</p><h2 id="name">Clean de estúdio</h2><span id="mode">Demonstração</span></div><button class="primary" id="apply" disabled>Aplicar na pedaleira</button></div>
+<nav id="groups" aria-label="Grupos de parâmetros"></nav><div id="controls"></div><p id="pending" aria-live="polite"></p><div class="actions"><button id="undo">Desfazer ajustes pendentes</button><button id="reload">Recarregar preset</button></div><div class="actions" aria-label="Comparação A/B"><button id="compare-a" aria-pressed="false">A · Original</button><button id="compare-b" aria-pressed="false">B · Ajustado</button></div></section></div>
 </div>
 <section class="panel" id="library-view" hidden>
   <h2>Biblioteca</h2><div class="actions"><button id="scan-all" class="primary">Ler os 150 presets</button><button id="stop-scan" hidden>Parar leitura</button></div>
@@ -15,6 +15,13 @@
   <label for="search">Buscar nome ou slot</label><input id="search" type="search" placeholder="Ex.: Clean ou 01A">
   <label class="check"><input id="favorites-only" type="checkbox"> Só favoritos</label>
   <ul id="library-list" class="preset-list"></ul>
+  <details>
+    <summary>Backup da biblioteca e do palco</summary>
+    <p>Guarde os nomes dos slots, favoritos, músicas e atribuições. A importação acrescenta os dados do arquivo aos deste navegador.</p>
+    <div class="actions"><button id="backup-export">Exportar backup</button><button id="backup-import">Importar backup</button></div>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    <p id="backup-status" role="status"></p>
+  </details>
 </section>
 <section class="panel" id="stage-view" hidden>
   <h2>Modo palco</h2><p id="stage-active" aria-live="polite"></p>
@@ -37,6 +44,19 @@
     </details>
     <div class="actions"><button id="chocolate-copy" class="primary">Copiar configuração A–D</button><span id="chocolate-copy-status" role="status"></span></div>
   </section>
+  <details id="midi-monitor">
+    <summary>Testar comandos MIDI</summary>
+    <p>Conecte o Chocolate Plus por Bluetooth MIDI no Chrome do Android ou use uma entrada disponível via Web MIDI. Feche a conexão do configurador antes do teste Bluetooth.</p>
+    <div class="actions">
+      <button id="monitor-ble">Ouvir Bluetooth MIDI</button>
+      <button id="monitor-usb">Ouvir Web MIDI</button>
+      <button id="monitor-stop" disabled>Desconectar monitor</button>
+      <button id="monitor-clear">Limpar histórico</button>
+    </div>
+    <p id="monitor-status" role="status">Monitor desligado.</p>
+    <p class="midi-last" id="monitor-last" aria-live="polite">Nenhum comando recebido.</p>
+    <ol id="monitor-history"></ol>
+  </details>
   <details id="midi-reference">
     <summary>Todos os comandos MIDI da TONEX</summary>
     <p>Use o mesmo canal MIDI nos dois pedais. Configure o tipo de mensagem, número e valor no Chocolate Plus.</p>
