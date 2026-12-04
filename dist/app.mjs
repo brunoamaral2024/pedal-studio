@@ -1,13 +1,14 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=6';
-import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=6';
-import {groups,parameters} from './parameters.mjs?v=6';
-import {names,favorites,songs,save,normalize} from './library.mjs?v=6';
+import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=7';
+import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=7';
+import {groups,parameters} from './parameters.mjs?v=7';
+import {names,favorites,songs,save,normalize} from './library.mjs?v=7';
 const $=id=>document.getElementById(id);
 let selectedGroup='Timbre';
 const demo=['Clean de estúdio','Crunch vintage','Lead aberto'];
 const changed=new Map();
 let comparison=null,view='editor',songIndex=0,scanning=false,stopScan=false;
 const assignments=['Clean','Base','Solo'];
+const views=['editor','library','stage','chocolate'];
 let connection,busy=false,index=0,active=null,loaded=[];
 const status=message=>{$('status').textContent=message;};
 const slot=value=>'ABC'[value%3];
@@ -238,13 +239,17 @@ for(const side of ['A','B']){
 const slotCode=value=>bank(value)+slot(value);
 function switchView(next){
   view=next;
-  for(const id of ['editor','library','stage']){
+  if(view==='chocolate'){
+    const frame=$('chocolate-frame');
+    if(!frame.hasAttribute('src')) frame.setAttribute('src',frame.dataset.src);
+  }
+  for(const id of views){
     $(id+'-view').hidden=id!==view;
     $('view-'+id).setAttribute('aria-pressed',String(id===view));
   }
   render();
 }
-for(const id of ['editor','library','stage']) $('view-'+id).onclick=()=>switchView(id);
+for(const id of views) $('view-'+id).onclick=()=>switchView(id);
 
 function renderLibrary(){
   const search=normalize($('search').value);

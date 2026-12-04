@@ -33,3 +33,10 @@
 #stage-assign label{display:grid;gap:6px;margin:10px 0}
 #stage-assign select,#song{min-width:0;max-width:100%}
 @media(max-width:520px){.stage-pads button{font-size:.88rem}}
+.chocolate-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chocolate-map div{display:grid;gap:4px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.chocolate-map span{color:var(--green)}
+.chocolate-steps{padding-left:22px}
+.chocolate-link{display:inline-block;color:var(--green);margin-bottom:14px}
+#chocolate-frame{display:block;width:100%;height:clamp(540px,78dvh,950px);border:1px solid var(--line);border-radius:10px;background:#1d211d}
+@media(max-width:520px){.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
