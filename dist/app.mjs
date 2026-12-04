@@ -1,8 +1,9 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=8';
-import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=8';
-import {groups,parameters} from './parameters.mjs?v=8';
-import {names,favorites,songs,save,normalize} from './library.mjs?v=8';
-import {midiGroups,midiCommands} from './midi.mjs?v=8';
+import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=9';
+import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=9';
+import {groups,parameters} from './parameters.mjs?v=9';
+import {names,favorites,songs,save,normalize} from './library.mjs?v=9';
+import {midiGroups,midiCommands} from './midi.mjs?v=9';
+import {initChocolatePlanner} from './chocolate.mjs?v=9';
 const $=id=>document.getElementById(id);
 let selectedGroup='Timbre';
 const demo=['Clean de estúdio','Crunch vintage','Lead aberto'];
@@ -238,9 +239,12 @@ for(const side of ['A','B']){
 }
 
 const slotCode=value=>bank(value)+slot(value);
+let refreshChocolatePresets;
 function switchView(next){
   view=next;
   if(view==='chocolate'){
+    refreshChocolatePresets ??= initChocolatePlanner(value=>slotCode(value)+' · '+(names.get(value)||'Preset '+(value+1)));
+    refreshChocolatePresets();
     const frame=$('chocolate-frame');
     if(!frame.hasAttribute('src')) frame.setAttribute('src',frame.dataset.src);
   }

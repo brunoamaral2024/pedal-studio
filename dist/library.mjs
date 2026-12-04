@@ -1,4 +1,4 @@
-function read(key,fallback){
+export function read(key,fallback){
   try{return JSON.parse(localStorage.getItem(key))??fallback;}
   catch{return fallback;}
 }

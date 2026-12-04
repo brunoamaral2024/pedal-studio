@@ -33,9 +33,6 @@
 #stage-assign label{display:grid;gap:6px;margin:10px 0}
 #stage-assign select,#song{min-width:0;max-width:100%}
 @media(max-width:520px){.stage-pads button{font-size:.88rem}}
-.chocolate-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.chocolate-map div{display:grid;gap:4px;border:1px solid var(--line);border-radius:8px;padding:12px}
-.chocolate-map span{color:var(--green)}
 .chocolate-steps{padding-left:22px}
 .chocolate-link{display:inline-block;color:var(--green);margin-bottom:14px}
 #chocolate-frame{display:block;width:100%;height:clamp(540px,78dvh,950px);border:1px solid var(--line);border-radius:10px;background:#1d211d}
@@ -49,3 +46,18 @@
 .midi-table th{position:sticky;top:0;background:#292f28}
 .midi-table td:first-child{color:var(--green);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.midi-filters{grid-template-columns:1fr}.midi-table th,.midi-table td{padding:7px}}
+.chocolate-planner{margin:18px 0}
+.chocolate-planner h3{margin:0;font-size:1.2rem}
+.chocolate-channel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chocolate-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.chocolate-buttons fieldset{min-width:0;margin:0;border:1px solid var(--line);border-radius:8px;padding:10px}
+.chocolate-buttons legend{color:var(--green);padding:0 6px;font-weight:700}
+.chocolate-buttons select{width:100%}
+.chocolate-buttons label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin-top:8px}
+.chocolate-buttons small{grid-column:1/-1;color:var(--muted)}
+.chocolate-buttons p{margin:8px 0 0}
+.chocolate-buttons input,#chocolate-summary{background:#292f28;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font:inherit}
+.chocolate-buttons input{width:5rem;min-height:44px}
+#chocolate-summary{display:block;width:100%;margin-top:8px}
+#chocolate-copy-status{align-self:center}
+@media(max-width:520px){.chocolate-buttons{grid-template-columns:1fr}}

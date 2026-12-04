@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=8"><script type="module" src="app.mjs?v=8"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=9"><script type="module" src="app.mjs?v=9"></script></head>
 <body><header><div class="brand"><span aria-hidden="true">▥</span> Pedal Studio</div><button id="install" hidden>Instalar app</button></header>
 <main><section class="intro"><div><p class="eyebrow">EDITOR USB INDEPENDENTE</p><h1>Seus timbres,<br>direto na pedaleira<span>.</span></h1><p>Abra um preset da TONEX Pedal grande e ajuste o som pelo navegador.</p></div><button id="connect" class="primary">Conectar pedaleira</button></section>
 <div class="connection" role="status" id="status">Modo demonstração · nenhum comando será enviado.</div>
@@ -25,10 +25,18 @@
 <section class="panel" id="chocolate-view" hidden>
   <h2>Chocolate Plus</h2>
   <p>Configure o controlador por Bluetooth no Chrome do Android. Depois de gravar, use o cabo TRS MIDI → DIN para tocar sem o celular.</p>
-  <div class="chocolate-map" aria-label="Mapa para os bancos da TONEX">
-    <div><strong>A · Subir banco</strong><span>CC 90 · valor 127</span></div>
-    <div><strong>B · Descer banco</strong><span>CC 89 · valor 127</span></div>
-  </div>
+  <section class="chocolate-planner" aria-labelledby="chocolate-planner-title">
+    <h3 id="chocolate-planner-title">Assistente A–D</h3>
+    <p>Escolha um comando ou preset para cada botão. O plano fica salvo neste navegador. Use o configurador abaixo para gravar no Chocolate.</p>
+    <label class="chocolate-channel">Canal MIDI da TONEX <select id="chocolate-channel"></select></label>
+    <div id="chocolate-buttons" class="chocolate-buttons"></div>
+    <details>
+      <summary>Ver plano em texto</summary>
+      <label for="chocolate-summary">Mensagens na ordem de envio</label>
+      <textarea id="chocolate-summary" rows="4" readonly></textarea>
+    </details>
+    <div class="actions"><button id="chocolate-copy" class="primary">Copiar configuração A–D</button><span id="chocolate-copy-status" role="status"></span></div>
+  </section>
   <details id="midi-reference">
     <summary>Todos os comandos MIDI da TONEX</summary>
     <p>Use o mesmo canal MIDI nos dois pedais. Configure o tipo de mensagem, número e valor no Chocolate Plus.</p>
@@ -47,7 +55,7 @@
   <ol class="chocolate-steps">
     <li>Toque em <strong>Connect pedal</strong> e <strong>Read from pedal</strong>.</li>
     <li>Use <strong>Advanced custom mode</strong>, configure o TRS como saída MIDI e selecione o canal da TONEX.</li>
-    <li>Atribua um CC ao pressionar A e B. Deixe C e D livres para configurar depois. Toque em <strong>Write changes</strong> para gravar.</li>
+    <li>Adicione as mensagens do plano para cada botão ao pressionar. Quando houver CC e PC no mesmo botão, mantenha a ordem indicada. Toque em <strong>Write changes</strong> para gravar.</li>
   </ol>
   <p>O configurador externo precisa de internet. Se o navegador bloquear o Bluetooth no painel abaixo, abra o configurador em outra aba.</p>
   <a class="chocolate-link" href="https://dtnprt.github.io/chocolate/webconfig/" target="_blank" rel="noopener noreferrer">Abrir Chocolate Plus Web Config em outra aba</a>
