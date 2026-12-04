@@ -1,7 +1,8 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=7';
-import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=7';
-import {groups,parameters} from './parameters.mjs?v=7';
-import {names,favorites,songs,save,normalize} from './library.mjs?v=7';
+import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=8';
+import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=8';
+import {groups,parameters} from './parameters.mjs?v=8';
+import {names,favorites,songs,save,normalize} from './library.mjs?v=8';
+import {midiGroups,midiCommands} from './midi.mjs?v=8';
 const $=id=>document.getElementById(id);
 let selectedGroup='Timbre';
 const demo=['Clean de estúdio','Crunch vintage','Lead aberto'];
@@ -352,6 +353,34 @@ $('rename-song').onclick=()=>{
   save('pedal.songs',songs);
   renderStage();
 };
+
+function renderMidi(){
+  const query=normalize($('midi-search').value);
+  const group=$('midi-group').value;
+  const rows=$('midi-rows');
+  rows.replaceChildren();
+  const number=query.match(/^(?:cc\s*)?(\d+)$/);
+  let count=0;
+  for(const command of midiCommands){
+    if(group&&group!==command.group) continue;
+    const matches=number
+      ? command.cc===Number(number[1])
+      : normalize(command.name+' '+command.group).includes(query);
+    if(!matches) continue;
+    const row=document.createElement('tr');
+    for(const value of [command.cc,command.name,command.value]){
+      const cell=document.createElement('td');
+      cell.textContent=value;
+      row.append(cell);
+    }
+    rows.append(row);
+    count++;
+  }
+  $('midi-count').textContent=count===0?'Nenhum comando encontrado.':count+(count===1?' comando CC':' comandos CC');
+}
+for(const group of Object.keys(midiGroups)) $('midi-group').add(new Option(group,group));
+$('midi-search').oninput=$('midi-group').onchange=renderMidi;
+$('midi-reference').ontoggle=()=>{if($('midi-reference').open) renderMidi();};
 
 let installation;
 window.addEventListener('beforeinstallprompt',event=>{

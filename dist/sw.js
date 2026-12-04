@@ -1,6 +1,6 @@
-const cacheName='pedal-studio-v7';
+const cacheName='pedal-studio-v8';
 const root=new URL('./',self.location.href);
-const assets=['./','style.css?v=7','app.mjs?v=7','protocol.mjs?v=7','usb.mjs?v=7','parameters.mjs?v=7','library.mjs?v=7','manifest.webmanifest','icon-192.png','icon-512.png'];
+const assets=['./','style.css?v=8','app.mjs?v=8','protocol.mjs?v=8','usb.mjs?v=8','parameters.mjs?v=8','library.mjs?v=8','midi.mjs?v=8','manifest.webmanifest','icon-192.png','icon-512.png'];
 const urls=new Set(assets.map(path=>new URL(path,root).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=7"><script type="module" src="app.mjs?v=7"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=8"><script type="module" src="app.mjs?v=8"></script></head>
 <body><header><div class="brand"><span aria-hidden="true">▥</span> Pedal Studio</div><button id="install" hidden>Instalar app</button></header>
 <main><section class="intro"><div><p class="eyebrow">EDITOR USB INDEPENDENTE</p><h1>Seus timbres,<br>direto na pedaleira<span>.</span></h1><p>Abra um preset da TONEX Pedal grande e ajuste o som pelo navegador.</p></div><button id="connect" class="primary">Conectar pedaleira</button></section>
 <div class="connection" role="status" id="status">Modo demonstração · nenhum comando será enviado.</div>
@@ -29,6 +29,21 @@
     <div><strong>A · Subir banco</strong><span>CC 90 · valor 127</span></div>
     <div><strong>B · Descer banco</strong><span>CC 89 · valor 127</span></div>
   </div>
+  <details id="midi-reference">
+    <summary>Todos os comandos MIDI da TONEX</summary>
+    <p>Use o mesmo canal MIDI nos dois pedais. Configure o tipo de mensagem, número e valor no Chocolate Plus.</p>
+    <p><strong>Program Change (PC)</strong> chama um slot específico. Envie <strong>CC 0 com valor 0</strong> para usar PC 0–127. Para os últimos 22 slots, envie <strong>CC 0 com valor 1</strong> antes de PC 0–21. O banco MIDI é diferente dos bancos A/B/C exibidos na TONEX.</p>
+    <p><strong>MIDI Clock</strong> sincroniza o tempo. Para receber o relógio pela entrada de 5 pinos, selecione o modo de sincronização MIDI DIN no menu <strong>Clock</strong> da TONEX.</p>
+    <div class="midi-filters">
+      <label>Buscar comando ou CC<input id="midi-search" type="search" placeholder="Ex.: 90, afinador, delay"></label>
+      <label>Grupo<select id="midi-group"><option value="">Todos os grupos</option></select></label>
+    </div>
+    <p id="midi-count" aria-live="polite"></p>
+    <div class="midi-table" tabindex="0" role="region" aria-label="Tabela de MIDI Control Change">
+      <table><thead><tr><th scope="col">CC</th><th scope="col">Comando</th><th scope="col">Valor MIDI</th></tr></thead><tbody id="midi-rows"></tbody></table>
+    </div>
+    <p><a class="chocolate-link" href="https://www.bhphotovideo.com/lit_files/1203807.pdf#page=35" target="_blank" rel="noopener noreferrer">Manual da TONEX Pedal · especificação MIDI</a></p>
+  </details>
   <ol class="chocolate-steps">
     <li>Toque em <strong>Connect pedal</strong> e <strong>Read from pedal</strong>.</li>
     <li>Use <strong>Advanced custom mode</strong>, configure o TRS como saída MIDI e selecione o canal da TONEX.</li>
