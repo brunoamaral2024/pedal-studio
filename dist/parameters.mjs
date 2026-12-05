@@ -34,7 +34,7 @@ export const parameters = {
   "33": ["Mistura dos microfones", -100.0, 100.0, 0.0, null],
   "34": ["Presença", 0.0, 10.0, 5.0, null],
   "35": ["Profundidade", 0.0, 10.0, 5.0, null],
-  "36": ["Posição", 0.0, 1.0, 0.0, ["Antes do amp", "Depois do amp"]],
+  "36": ["Posição", 0.0, 1.0, 0.0, ["Depois do amp", "Fim da cadeia"]],
   "37": ["Reverb", 0.0, 1.0, 1.0, ["Desligado", "Ligado"]],
   "38": ["Tipo de reverb", 0.0, 5.0, 0.0, ["Spring 1", "Spring 2", "Spring 3", "Spring 4", "Room", "Plate"]],
   "39": ["Tempo", 0.0, 10.0, 5.0, null],
