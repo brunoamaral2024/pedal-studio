@@ -1,6 +1,6 @@
 import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=10';
 import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
-import {groups,parameters} from './parameters.mjs?v=10';
+import {groups,parameters} from './parameters.mjs?v=11';
 import {names,favorites,songs,save,normalize} from './library.mjs?v=10';
 import {midiGroups,midiCommands} from './midi.mjs?v=10';
 import {initChocolatePlanner} from './chocolate.mjs?v=10';
@@ -44,6 +44,7 @@ function currentValue(id){
   return changed.get(id)??(connection?loaded[id]:parameters[id][3]);
 }
 function renderActions(){
+  $('live-edit').disabled=busy||!connection||active!==index||comparison?.side==='A';
   $('pending').textContent=changed.size
     ? changed.size+(changed.size===1?' ajuste pendente':' ajustes pendentes')
     : 'Nenhum ajuste pendente';
@@ -64,10 +65,8 @@ function edit(id,value){
 }
 function renderControls(){
   renderActions();
-  for(const button of $('groups').children){
-    button.setAttribute('aria-pressed',String(button.dataset.group===selectedGroup));
-    button.disabled=busy;
-  }
+  renderRig();
+  $('block-title').textContent=selectedGroup==='Timbre'?'Amplificador':selectedGroup==='VIR'?'Gabinete e microfones':selectedGroup;
   $('controls').replaceChildren();
   const group=groups[selectedGroup];
   const ids=[...group.main,...(group.models?.[currentValue(group.type)]??[])];
@@ -108,6 +107,7 @@ function renderControls(){
           edit(id,Number(input.value));
         }
         exact.value=input.value;
+        applyLive();
       };
 
     }
@@ -120,8 +120,10 @@ function renderControls(){
       if(group.type===id){
         renderControls();
         $(input.id).focus();
-      }
+      }else if(choices) renderRig();
+      if(choices) applyLive();
     };
+    if(!choices) input.onchange=applyLive;
     const heading=document.createElement('div');
     heading.className='control-heading';
     heading.append(caption);
@@ -155,13 +157,52 @@ function groupDrawing(title){
   }
   return template;
 }
-for(const title of Object.keys(groups)){
+// These positions describe the routing choices exposed by stock TONEX firmware.
+const rigBlocks=[
+  ['Gate',0,1],['Compressor',5,6],['EQ',10,null],['Modulação',63,64],
+  ['Delay',94,95],['Timbre',null,18],['VIR',null,24],['Reverb',36,37]
+].map(([title,position,enable])=>{
   const button=document.createElement('button');
+  const indicator=document.createElement('small');
+  const display=title==='Timbre'?'Amplificador':title==='VIR'?'Gabinete':title;
   button.type='button';
   button.dataset.group=title;
-  button.append(groupDrawing(title),document.createTextNode(title));
+  button.append(groupDrawing(title),document.createTextNode(display),indicator);
   button.onclick=()=>{selectedGroup=title;renderControls();};
-  $('groups').append(button);
+  return {title,position,enable,button,indicator};
+});
+function rigZone(block){
+  if(block.position===null) return 'amp';
+  const position=currentValue(block.position);
+  if(position!==0&&position!==1) return 'unknown';
+  if(block.title==='Reverb') return position===1?'last':'after';
+  return position===1?'after':'before';
+}
+function renderRig(){
+  const zones={before:[],amp:[],after:[],last:[],unknown:[]};
+  for(const block of rigBlocks){
+    const {button,indicator,title,enable}=block;
+    const value=enable===null?null:currentValue(enable);
+    const valid=enable===null||Number.isFinite(value);
+    const bypass=valid&&enable!==null&&(title==='VIR'?value===2:value===0);
+    const model=groups[title].type;
+    const modelName=model===undefined?'':parameters[model][4]?.[currentValue(model)];
+    indicator.textContent=enable===null?'EQ':!valid?'Sem leitura':bypass?'Desligado':modelName||'Ligado';
+    button.classList.toggle('rig-bypass',bypass);
+    button.setAttribute('aria-pressed',String(title===selectedGroup));
+    button.disabled=busy;
+    zones[rigZone(block)].push(button);
+  }
+  for(const [zone,buttons] of Object.entries(zones)){
+    const container=$('rig-'+zone);
+    if(buttons.length!==container.children.length||buttons.some((button,i)=>container.children[i]!==button)){
+      container.replaceChildren(...buttons);
+    }
+  }
+  $('rig-unknown-zone').hidden=!zones.unknown.length;
+}
+function applyLive(){
+  if($('live-edit').checked&&!$('apply').disabled) return $('apply').onclick();
 }
 async function run(action){
   if(busy) return;
@@ -184,6 +225,7 @@ async function readPreset(value){
   return result;
 }
 async function load(value,activate){
+  $('live-edit').checked=false;
   active=null;
   index=value;
   $('bank').value=Math.floor(index/3);
