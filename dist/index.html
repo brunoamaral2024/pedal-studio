@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=10"><script type="module" src="app.mjs?v=10"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141714"><link rel="manifest" href="manifest.webmanifest"><title>Pedal Studio | TONEX Pedal</title><link rel="stylesheet" href="style.css?v=11"><script type="module" src="app.mjs?v=11"></script></head>
 <body><header><div class="brand"><span aria-hidden="true">▥</span> Pedal Studio</div><button id="install" hidden>Instalar app</button></header>
 <main><section class="intro"><div><p class="eyebrow">EDITOR USB INDEPENDENTE</p><h1>Seus timbres,<br>direto na pedaleira<span>.</span></h1><p>Abra um preset da TONEX Pedal grande e ajuste o som pelo navegador.</p></div><button id="connect" class="primary">Conectar pedaleira</button></section>
 <div class="connection" role="status" id="status">Modo demonstração · nenhum comando será enviado.</div>
@@ -7,7 +7,17 @@
 <div id="editor-view"><a class="jump" href="#editor">Abrir controles do timbre</a>
 <div class="layout"><section class="panel library"><h2>Presets</h2><label for="bank">Banco</label><select id="bank"></select><div id="slots"></div><button id="scan" disabled>Ler nomes deste banco</button></section>
 <section class="panel editor" id="editor"><div class="preset"><div class="preset-identity"><p class="eyebrow" id="position">BANCO 01 / A</p><h2 id="name">Clean de estúdio</h2><span id="mode">Demonstração</span></div><button class="primary" id="apply" disabled>Aplicar na pedaleira</button></div>
-<nav id="groups" aria-label="Grupos de parâmetros"></nav><div id="controls"></div><p id="pending" aria-live="polite"></p><div class="actions"><button id="undo">Desfazer ajustes pendentes</button><button id="reload">Recarregar preset</button></div><div class="actions" aria-label="Comparação A/B"><button id="compare-a" aria-pressed="false">A · Original</button><button id="compare-b" aria-pressed="false">B · Ajustado</button></div></section></div>
+<section class="rig" aria-labelledby="rig-title">
+  <div class="rig-title"><h3 id="rig-title">Cadeia do timbre</h3><label class="rig-live"><input type="checkbox" id="live-edit"> Ouvir ao editar</label></div>
+  <div id="groups" aria-label="Blocos do timbre">
+    <div class="rig-zone"><span>Antes do amp</span><div id="rig-before"></div></div>
+    <div class="rig-zone"><span>Amp e gabinete</span><div id="rig-amp"></div></div>
+    <div class="rig-zone"><span>Depois do amp</span><div id="rig-after"></div></div>
+    <div class="rig-zone"><span>Fim da cadeia</span><div id="rig-last"></div></div>
+    <div class="rig-zone" id="rig-unknown-zone" hidden><span>Posição indisponível</span><div id="rig-unknown"></div></div>
+  </div>
+</section>
+<section class="rig-parameters" aria-labelledby="block-title"><h3 id="block-title"></h3><div id="controls"></div></section><p id="pending" aria-live="polite"></p><div class="actions"><button id="undo">Desfazer ajustes pendentes</button><button id="reload">Recarregar preset</button></div><div class="actions" aria-label="Comparação A/B"><button id="compare-a" aria-pressed="false">A · Original</button><button id="compare-b" aria-pressed="false">B · Ajustado</button></div></section></div>
 </div>
 <section class="panel" id="library-view" hidden>
   <h2>Biblioteca</h2><div class="actions"><button id="scan-all" class="primary">Ler os 150 presets</button><button id="stop-scan" hidden>Parar leitura</button></div>
