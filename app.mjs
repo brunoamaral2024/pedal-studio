@@ -1,4 +1,4 @@
-import {hello,state,select,details,parameter,parsePreset} from './protocol.mjs?v=10';
+import {hello,state,select,details,parameter,parsePreset,stringsOf} from './protocol.mjs?v=10';
 import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
 import {groups,parameters} from './parameters.mjs?v=11';
 import {names,favorites,songs,save,normalize} from './library.mjs?v=10';
@@ -278,6 +278,7 @@ async function connect(mode='usb'){
     await reload();
   }catch(error){await current.close();throw error;}
 }
+initModelProbe();
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -333,6 +334,67 @@ for(const side of ['A','B']){
 
 const slotCode=value=>bank(value)+slot(value);
 let refreshChocolatePresets;
+const modelData=[];
+function renderModelList(){
+  const list=$('model-list');
+  if(!list) return;
+  list.replaceChildren();
+  for(const entry of modelData){
+    const li=document.createElement('li');
+    const strong=document.createElement('strong');
+    strong.textContent=entry.slot+' - '+entry.preset;
+    li.append(strong);
+    const small=document.createElement('div');
+    small.textContent=entry.summary.length?entry.summary.join(' | '):'(nenhuma string encontrada)';
+    small.style.opacity='.75';
+    li.append(small);
+    list.append(li);
+  }
+}
+function initModelProbe(){
+  if($('model-panel')) return;
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.id='model-panel';
+  panel.innerHTML='<h2>Tone models (beta)</h2>'+
+    '<p>O pedal nao tem lista de modelos: cada preset carrega o modelo dentro. Esta sonda le os detalhes de um preset e mostra as strings que vem junto, para descobrirmos o nome do tone model.</p>'+
+    '<div class="actions"><button id="model-bank">Ler strings do banco</button><button id="model-full">Ler detalhes completos (30 KB)</button><button id="model-export">Exportar diagnostico</button></div>'+
+    '<p id="model-status"></p><ul id="model-list"></ul>';
+  $('library-view').append(panel);
+
+  $('model-bank').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    const first=Number($('bank').value)*3;
+    modelData.length=0;
+    for(let i=first;i<first+3;i++){
+      $('model-status').textContent='Lendo preset '+(i+1)+'...';
+      const frame=await connection.request(details(i),0x304);
+      modelData.push({preset:i+1,slot:slotCode(i),summary:stringsOf(frame)});
+    }
+    $('model-status').textContent='Lido. Compare as strings com o nome que aparece no display do pedal.';
+    renderModelList();
+  });
+
+  $('model-full').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    $('model-status').textContent='Lendo detalhes completos do preset atual (pode demorar)...';
+    const frame=await connection.request(details(index,1),0x303,30000);
+    const strings=stringsOf(frame,3);
+    modelData.length=0;
+    modelData.push({preset:index+1,slot:slotCode(index),summary:strings});
+    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings.';
+    renderModelList();
+  });
+
+  $('model-export').onclick=()=>{
+    const blob=new Blob([JSON.stringify({geradoEm:new Date().toISOString(),dados:modelData},null,2)],{type:'application/json'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='pedal-studio-tone-models.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
 function switchView(next){
   view=next;
   if(view==='chocolate'){
