@@ -1,4 +1,4 @@
-/* service worker do Pedal Studio — network-first, com fallback offline */
+/* service worker do TONEX Pedal Editor — network-first, com fallback offline */
 const CACHE = 'pedal-studio-v1';
 const SHELL = [
   './',

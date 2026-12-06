@@ -825,7 +825,7 @@ function downloadPreset(){
 async function openPreset(file){
   const data=JSON.parse(await file.text());
   const ok=data&&data.format==='pedal-studio-preset'&&Array.isArray(data.values)&&data.values.length===109;
-  if(!ok) throw Error('Este arquivo nao e um preset do Pedal Studio.');
+  if(!ok) throw Error('Este arquivo nao e um preset do TONEX Pedal Editor.');
   let n=0;
   data.values.forEach((value,id)=>{
     if(!parameters[id]||!Number.isFinite(value)) return;

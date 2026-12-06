@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Pedal Studio | TONEX Pedal",
-  "short_name": "Pedal Studio",
+  "name": "TONEX Pedal Editor",
+  "short_name": "TONEX Editor",
   "description": "Editor USB independente para o IK Multimedia TONEX Pedal",
   "start_url": "./",
   "scope": "./",

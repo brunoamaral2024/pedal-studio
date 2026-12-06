@@ -1,4 +1,4 @@
-# Pedal Studio · TONEX Pedal
+# TONEX Pedal Editor
 
 Editor no navegador para o **IK Multimedia TONEX Pedal** (o modelo grande, 3 footswitches,
 50 bancos × A/B/C = 150 presets), feito para usar no **celular** e no desktop.
