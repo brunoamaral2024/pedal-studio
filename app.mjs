@@ -1,7 +1,7 @@
 import {hello,state,select,details,parameter,parsePreset,stringsOf,scanStrings,toHex} from './protocol.mjs?v=10';
 import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
 import {groups,parameters} from './parameters.mjs?v=11';
-import {names,favorites,songs,save,normalize,validSlot} from './library.mjs?v=10';
+import {names,favorites,songs,save,read,normalize,validSlot} from './library.mjs?v=10';
 import {midiGroups,midiCommands} from './midi.mjs?v=10';
 import {initChocolatePlanner} from './chocolate.mjs?v=10';
 import {exportBackup,mergeBackup} from './backup.mjs?v=10';
@@ -278,7 +278,7 @@ async function connect(mode='usb'){
     await reload();
   }catch(error){await current.close();throw error;}
 }
-setTimeout(()=>{try{initModelProbe();seedDefaultNames();initFamilies();}catch(error){console.error('init extra',error);}},0);
+setTimeout(()=>{try{initModelProbe();seedDefaultNames();initFamilies();initModelCatalog();}catch(error){console.error('init extra',error);}},0);
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -427,12 +427,121 @@ function initFamilies(){
   $('family-select').onchange=renderFamilies;
   fillFamilyOptions();
 }
+const models=new Map((read('pedal.models',[])||[]).filter(entry=>Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'));
+let catalogScanning=false,catalogStop=false;
+function modelOf(frame){
+  const list=scanStrings(frame,3);
+  for(let i=0;i<list.length-1;i++){
+    const first=list[i], second=list[i+1];
+    if(!first.s.startsWith('!')) continue;
+    const text=first.s.slice(1).trim();
+    if(!text||text==='None') continue;
+    if(second.s.trim()!==text) continue;
+    const gap=second.o-first.o;
+    if(gap>10&&gap<120) return text;
+  }
+  return '';
+}
+function saveModels(){ save('pedal.models',[...models]); }
+async function readPresetModel(value){
+  const frame=await connection.request(details(value,1),0x303,30000);
+  const model=modelOf(frame);
+  if(model) models.set(value,model);
+  return model;
+}
+function catalogGroups(){
+  const map=new Map();
+  for(const [slot,model] of models){
+    if(!map.has(model)) map.set(model,[]);
+    map.get(model).push(slot);
+  }
+  return [...map.entries()].sort((a,b)=>b[1].length-a[1].length);
+}
+function renderCatalog(){
+  const select=$('catalog-select');
+  const list=$('catalog-list');
+  if(!select||!list) return;
+  const current=select.value;
+  select.replaceChildren();
+  const groups=catalogGroups();
+  for(const [model,slots] of groups) select.add(new Option(model+' ('+slots.length+')',model));
+  if(current&&groups.some(([m])=>m===current)) select.value=current;
+  list.replaceChildren();
+  const chosen=groups.find(([m])=>m===select.value);
+  if(!chosen) return;
+  for(const value of chosen[1]){
+    const li=document.createElement('li');
+    const button=document.createElement('button');
+    button.textContent=slotCode(value)+' - '+(names.get(value)||('Preset '+(value+1)));
+    button.onclick=()=>run(async()=>{await load(value,true);switchView('editor');});
+    li.append(button);
+    list.append(li);
+  }
+}
+function initModelCatalog(){
+  if($('catalog-panel')) return;
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.id='catalog-panel';
+  panel.innerHTML='<h2>Modelos (lido do pedal)</h2>'+
+    '<p>Agora sim: le o preset completo (30 KB) e extrai o tone model de verdade. Cada leitura leva ~2 s.</p>'+
+    '<div class="actions"><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
+    '<p id="catalog-status" aria-live="polite"></p><label for="catalog-select">Modelo</label><select id="catalog-select"></select><ul id="catalog-list"></ul>';
+  $('library-view').append(panel);
+  $('catalog-select').onchange=renderCatalog;
+
+  $('catalog-one').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    $('catalog-status').textContent='Lendo preset '+(index+1)+'...';
+    const model=await readPresetModel(index);
+    saveModels();
+    $('catalog-status').textContent=model?('Preset '+(index+1)+': '+model):'Este preset nao trouxe nome de modelo.';
+    renderCatalog();
+  });
+
+  $('catalog-bank').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    const first=Number($('bank').value)*3;
+    for(let i=first;i<first+3;i++){
+      $('catalog-status').textContent='Lendo '+(i-first+1)+'/3...';
+      await readPresetModel(i);
+    }
+    saveModels();
+    $('catalog-status').textContent='Banco lido.';
+    renderCatalog();
+  });
+
+  $('catalog-all').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    if(catalogScanning) throw Error('Ja esta lendo.');
+    catalogScanning=true;catalogStop=false;
+    $('catalog-all').disabled=true;$('catalog-stop').hidden=false;
+    let done=0;
+    try{
+      for(let i=0;i<150;i++){
+        if(catalogStop) break;
+        await readPresetModel(i);
+        done++;
+        if(i%3===2||i===149){ saveModels(); renderCatalog(); }
+        $('catalog-status').textContent='Lendo '+(i+1)+'/150... ('+models.size+' modelos)';
+      }
+    }finally{
+      catalogScanning=false;
+      $('catalog-all').disabled=false;$('catalog-stop').hidden=true;
+      saveModels();renderCatalog();
+      $('catalog-status').textContent='Leitura encerrada: '+done+' presets, '+models.size+' modelos.';
+    }
+  });
+
+  $('catalog-stop').onclick=()=>{catalogStop=true;};
+  renderCatalog();
+}
 function initModelProbe(){
   if($('model-panel')) return;
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='model-panel';
-  panel.innerHTML='<h2>Tone models (beta) - build 6</h2>'+
+  panel.innerHTML='<h2>Tone models (beta) - build 7</h2>'+
     '<p>O pedal nao tem lista de modelos: cada preset carrega o modelo dentro. Esta sonda le os detalhes de um preset e mostra as strings que vem junto, para descobrirmos o nome do tone model.</p>'+
     '<div class="actions"><button id="model-bank">Ler strings do banco</button><button id="model-full">Ler detalhes completos (30 KB)</button><button id="model-export">Exportar diagnostico</button></div>'+
     '<p id="model-status"></p><ul id="model-list"></ul>';
