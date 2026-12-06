@@ -429,16 +429,16 @@ function initFamilies(){
 }
 const models=new Map((read('pedal.models',[])||[]).filter(entry=>Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'));
 let catalogScanning=false,catalogStop=false;
+const modelDebug=[];
+const cleanText=value=>String(value).replace(/^[^A-Za-z0-9]+/,'').trim();
 function modelOf(frame){
-  const list=scanStrings(frame,3);
+  const list=scanStrings(frame,3).map(item=>({o:item.o,text:cleanText(item.s)}));
   for(let i=0;i<list.length-1;i++){
     const first=list[i], second=list[i+1];
-    if(!first.s.startsWith('!')) continue;
-    const text=first.s.slice(1).trim();
-    if(!text||text==='None') continue;
-    if(second.s.trim()!==text) continue;
+    if(!first.text||first.text==='None') continue;
+    if(second.text!==first.text) continue;
     const gap=second.o-first.o;
-    if(gap>10&&gap<120) return text;
+    if(gap>8&&gap<200) return first.text;
   }
   return '';
 }
@@ -447,6 +447,7 @@ async function readPresetModel(value){
   const frame=await connection.request(details(value,1),0x303,30000);
   const model=modelOf(frame);
   if(model) models.set(value,model);
+  else if(modelDebug.length<6) modelDebug.push({preset:value+1,slot:slotCode(value),strings:scanStrings(frame,3).slice(0,80)});
   return model;
 }
 function catalogGroups(){
@@ -485,7 +486,7 @@ function initModelCatalog(){
   panel.id='catalog-panel';
   panel.innerHTML='<h2>Modelos (lido do pedal)</h2>'+
     '<p>Agora sim: le o preset completo (30 KB) e extrai o tone model de verdade. Cada leitura leva ~2 s.</p>'+
-    '<div class="actions"><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
+    '<div class="actions"><button id="catalog-export">Exportar modelos</button><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
     '<p id="catalog-status" aria-live="polite"></p><label for="catalog-select">Modelo</label><select id="catalog-select"></select><ul id="catalog-list"></ul>';
   $('library-view').append(panel);
   $('catalog-select').onchange=renderCatalog;
@@ -534,6 +535,15 @@ function initModelCatalog(){
   });
 
   $('catalog-stop').onclick=()=>{catalogStop=true;};
+  $('catalog-export').onclick=()=>{
+    const data={geradoEm:new Date().toISOString(),modelos:[...models],debug:modelDebug};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='pedal-studio-modelos.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
   renderCatalog();
 }
 function initModelProbe(){
@@ -541,7 +551,7 @@ function initModelProbe(){
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='model-panel';
-  panel.innerHTML='<h2>Tone models (beta) - build 7</h2>'+
+  panel.innerHTML='<h2>Tone models (beta) - build 8</h2>'+
     '<p>O pedal nao tem lista de modelos: cada preset carrega o modelo dentro. Esta sonda le os detalhes de um preset e mostra as strings que vem junto, para descobrirmos o nome do tone model.</p>'+
     '<div class="actions"><button id="model-bank">Ler strings do banco</button><button id="model-full">Ler detalhes completos (30 KB)</button><button id="model-export">Exportar diagnostico</button></div>'+
     '<p id="model-status"></p><ul id="model-list"></ul>';
