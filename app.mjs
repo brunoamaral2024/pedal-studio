@@ -264,6 +264,7 @@ async function connect(mode='usb'){
     render();
   });
   connection=current;
+  installSniffer(current.transport);
   try{
     status('USB aberto. Identificando a TONEX…');
     await new Promise(resolve=>setTimeout(resolve,500));
@@ -278,7 +279,7 @@ async function connect(mode='usb'){
     await reload();
   }catch(error){await current.close();throw error;}
 }
-setTimeout(()=>{try{initModelProbe();seedDefaultNames();seedDefaultModels();initFamilies();initModelCatalog();}catch(error){console.error('init extra',error);}},0);
+setTimeout(()=>{try{initModelProbe();seedDefaultNames();seedDefaultModels();initFamilies();initModelCatalog();initSniffer();}catch(error){console.error('init extra',error);}},0);
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -506,6 +507,70 @@ async function seedDefaultModels(){
     }
     if(models.size){ saveModels(); renderCatalog(); render(); document.getElementById('family-panel')?.remove(); }
   }catch{}
+}
+let sniffer=null;
+function installSniffer(transport){
+  if(transport.__sniffed) return;
+  transport.__sniffed=true;
+  const originalRead=transport.read.bind(transport);
+  const originalWrite=transport.write.bind(transport);
+  transport.read=async()=>{
+    const chunk=await originalRead();
+    if(sniffer&&chunk&&chunk.length) sniffer.push({dir:'in',t:Date.now(),bytes:Array.from(chunk)});
+    return chunk;
+  };
+  transport.write=async(bytes)=>{
+    if(sniffer) sniffer.push({dir:'out',t:Date.now(),bytes:Array.from(bytes)});
+    return originalWrite(bytes);
+  };
+}
+function initSniffer(){
+  if($('sniff-panel')) return;
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.id='sniff-panel';
+  panel.innerHTML='<h2>Sniffer USB</h2>'+
+    '<p>Grava tudo que passa pelo cabo USB enquanto voce usa o app. Serve para descobrir o comando que grava um preset inteiro (o que ainda nao sabemos).</p>'+
+    '<div class="actions"><button id="sniff-start">Iniciar captura</button><button id="sniff-stop">Parar</button><button id="sniff-export" disabled>Exportar captura</button><button id="sniff-clear">Limpar</button></div>'+
+    '<p id="sniff-status">Parado.</p>';
+  $('library-view').append(panel);
+
+  const update=()=>{
+    const n=sniffer?sniffer.length:0;
+    const bytes=sniffer?sniffer.reduce((sum,item)=>sum+item.bytes.length,0):0;
+    $('sniff-status').textContent=sniffer?('Gravando: '+n+' pacotes, '+(bytes/1024).toFixed(1)+' KB'):(n?('Parado com '+n+' pacotes gravados.'):'Parado.');
+    $('sniff-export').disabled=!n;
+    $('sniff-stop').disabled=!sniffer;
+    $('sniff-start').disabled=!!sniffer||!connection;
+  };
+
+  $('sniff-start').onclick=()=>{
+    if(!connection) return;
+    installSniffer(connection.transport);
+    sniffer=[];
+    update();
+  };
+  $('sniff-stop').onclick=()=>{
+    const captured=sniffer;
+    sniffer=null;
+    window.__sniffLast=captured||[];
+    update();
+  };
+  $('sniff-clear').onclick=()=>{
+    if(sniffer) sniffer.length=0; else window.__sniffLast=[];
+    update();
+  };
+  $('sniff-export').onclick=()=>{
+    const data=sniffer||window.__sniffLast||[];
+    const file={geradoEm:new Date().toISOString(),pacotes:data.map(item=>({dir:item.dir,t:item.t,n:item.bytes.length,hex:item.bytes.map(b=>b.toString(16).padStart(2,'0')).join('')}))};
+    const blob=new Blob([JSON.stringify(file)],{type:'application/json'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='pedal-studio-sniffer.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  setInterval(update,1000);
 }
 function initModelCatalog(){
   if($('catalog-panel')) return;
