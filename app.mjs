@@ -1,7 +1,7 @@
 import {hello,state,select,details,parameter,parsePreset,stringsOf} from './protocol.mjs?v=10';
 import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
 import {groups,parameters} from './parameters.mjs?v=11';
-import {names,favorites,songs,save,normalize} from './library.mjs?v=10';
+import {names,favorites,songs,save,normalize,validSlot} from './library.mjs?v=10';
 import {midiGroups,midiCommands} from './midi.mjs?v=10';
 import {initChocolatePlanner} from './chocolate.mjs?v=10';
 import {exportBackup,mergeBackup} from './backup.mjs?v=10';
@@ -279,6 +279,7 @@ async function connect(mode='usb'){
   }catch(error){await current.close();throw error;}
 }
 initModelProbe();
+seedDefaultNames();
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -335,6 +336,22 @@ for(const side of ['A','B']){
 const slotCode=value=>bank(value)+slot(value);
 let refreshChocolatePresets;
 const modelData=[];
+async function seedDefaultNames(){
+  if(names.size) return;
+  try{
+    const res=await fetch('./library-default.json',{cache:'no-cache'});
+    if(!res.ok) return;
+    const data=await res.json();
+    if(!Array.isArray(data?.names)) return;
+    for(const entry of data.names){
+      if(Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'&&entry[1].trim()){
+        names.set(entry[0],entry[1].trim());
+      }
+    }
+    if(names.size) save('pedal.names',[...names]);
+    render();
+  }catch{}
+}
 function renderModelList(){
   const list=$('model-list');
   if(!list) return;

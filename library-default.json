@@ -1,0 +1,607 @@
+{
+ "format": "pedal-studio-library-default",
+ "version": 1,
+ "about": "150 nomes de fabrica do TONEX Pedal",
+ "names": [
+  [
+   0,
+   "CLEAN"
+  ],
+  [
+   1,
+   "CRUNCH"
+  ],
+  [
+   2,
+   "SOLO  Hi-Gain"
+  ],
+  [
+   3,
+   "DRIVE 1"
+  ],
+  [
+   4,
+   "DRIVE 2"
+  ],
+  [
+   5,
+   "DISTORT ION"
+  ],
+  [
+   6,
+   "Clean DA"
+  ],
+  [
+   7,
+   "Crunch DA"
+  ],
+  [
+   8,
+   "Hi-Gain DA ok"
+  ],
+  [
+   9,
+   "Match HC30 Clean DA"
+  ],
+  [
+   10,
+   "TSR MATCHBOX HC15 Klon"
+  ],
+  [
+   11,
+   "Match HC30 Edge Ch2 DA"
+  ],
+  [
+   12,
+   "Vox AC30 Clean DA"
+  ],
+  [
+   13,
+   "Dvd CJ11 Crunch DA"
+  ],
+  [
+   14,
+   "Vox AC30 Edge DA"
+  ],
+  [
+   15,
+   "TSR MATCHBOX HC15 EF86 Drv 2"
+  ],
+  [
+   16,
+   "TSR MATCHBOX HC15 EF86 Drv 3"
+  ],
+  [
+   17,
+   "TSR MATCHBOX HC15 OD 2"
+  ],
+  [
+   18,
+   "Matchless Independence 35 Ch 1"
+  ],
+  [
+   19,
+   "Matchless Independence 35 Ch 1"
+  ],
+  [
+   20,
+   "Dlx Rvb Clean DA"
+  ],
+  [
+   21,
+   "TSR Bogy GFINGER OD 1"
+  ],
+  [
+   22,
+   "TSR Bogy GFINGER OD 2"
+  ],
+  [
+   23,
+   "TSR Bogy GFINGER OD 3"
+  ],
+  [
+   24,
+   "TSR Bogy GFINGER OD 5"
+  ],
+  [
+   25,
+   "TSR Bogy GFINGER 80s"
+  ],
+  [
+   26,
+   "TSR Bogy GFINGER 80s 2"
+  ],
+  [
+   27,
+   "AMG MRSH JT45 Clean BAL CAB"
+  ],
+  [
+   28,
+   "MRSH SJUB LD Lead2 BAL CAB"
+  ],
+  [
+   29,
+   "MRSH SJUB RH Dimed BAL CAB"
+  ],
+  [
+   30,
+   "HWTT CUT50 JU Clean BAL CAB"
+  ],
+  [
+   31,
+   "HWTT CUT50 JU Edge BAL CAB"
+  ],
+  [
+   32,
+   "HWTT CUT50 JU Clean BAL CAB2"
+  ],
+  [
+   33,
+   "Sir Green Badge Clean"
+  ],
+  [
+   34,
+   "Sir Green Badge Push 1"
+  ],
+  [
+   35,
+   "Sir Green Badge Push 2"
+  ],
+  [
+   36,
+   "MTCH HD30 I Crunch BRI CAB"
+  ],
+  [
+   37,
+   "MTCH HD30 I Edge THN CAB"
+  ],
+  [
+   38,
+   "MTCH HD30 I Edge BRI CAB"
+  ],
+  [
+   39,
+   "TSR Matchbox Inde 35 Ch 1"
+  ],
+  [
+   40,
+   "MTCH HD30 I Crunch BAL CAB"
+  ],
+  [
+   41,
+   "MTCH HD30 I Dimed BAL CAB"
+  ],
+  [
+   42,
+   "MTCH HD30 I Edge BAL CAB"
+  ],
+  [
+   43,
+   "MTCH HD30 I Drive BAL BSB CAB"
+  ],
+  [
+   44,
+   "MTCH HD30 I Lead WRM 808 CAB"
+  ],
+  [
+   45,
+   "MTCH HD30 II Crunch 2 CAB"
+  ],
+  [
+   46,
+   "MTCH HD30 II Edge 3 CAB"
+  ],
+  [
+   47,
+   "MTCH HD30 II Edge 4 CAB"
+  ],
+  [
+   48,
+   "TRCK OD50 CL Edge BAL DI IR"
+  ],
+  [
+   49,
+   "TRCK OD50 CL Crunch BAL DI IR"
+  ],
+  [
+   50,
+   "TRCK OD50 CL Dimed BAL DI IR"
+  ],
+  [
+   51,
+   "TRCK OD50 OD Drive2 BRI DI IR"
+  ],
+  [
+   52,
+   "TRCK OD50 OD Drive2 BAL DI IR"
+  ],
+  [
+   53,
+   "TRCK OD50 OD Lead BAL DI IR"
+  ],
+  [
+   54,
+   "TRCK OD50 OD Drive2 BRI DI IR"
+  ],
+  [
+   55,
+   "TRCK OD50 CL Crunch BAL DI IR"
+  ],
+  [
+   56,
+   "TRCK TCL Crunch BAL CAB"
+  ],
+  [
+   57,
+   "TRCK TCL Crunch BAL CAB"
+  ],
+  [
+   58,
+   "TRCK TCL Drive FAT KLN CAB"
+  ],
+  [
+   59,
+   "TRCK TCL Drive BAL BSB CAB"
+  ],
+  [
+   60,
+   "TRCK TCL Drive FAT KLN CAB"
+  ],
+  [
+   61,
+   "TRCK TCL Lead WRM 808 CAB"
+  ],
+  [
+   62,
+   "MTCH HD30 I Drive BAL BSB CAB"
+  ],
+  [
+   63,
+   "UK100"
+  ],
+  [
+   64,
+   "BROKEN"
+  ],
+  [
+   65,
+   "BANDM"
+  ],
+  [
+   66,
+   "TERROR"
+  ],
+  [
+   67,
+   "PLEXI"
+  ],
+  [
+   68,
+   "FUNKING"
+  ],
+  [
+   69,
+   "BRUTAL"
+  ],
+  [
+   70,
+   "OR120"
+  ],
+  [
+   71,
+   "GLASS"
+  ],
+  [
+   72,
+   "JWM"
+  ],
+  [
+   73,
+   "SNACK"
+  ],
+  [
+   74,
+   "BLUDLX"
+  ],
+  [
+   75,
+   "TACO"
+  ],
+  [
+   76,
+   "OLD TWIN"
+  ],
+  [
+   77,
+   "RIBBON"
+  ],
+  [
+   78,
+   "TRIPLE"
+  ],
+  [
+   79,
+   "ROAD"
+  ],
+  [
+   80,
+   "JOHN"
+  ],
+  [
+   81,
+   "INDIE"
+  ],
+  [
+   82,
+   "GRITTY"
+  ],
+  [
+   83,
+   "EASY"
+  ],
+  [
+   84,
+   "BIG NOSE"
+  ],
+  [
+   85,
+   "DARKY"
+  ],
+  [
+   86,
+   "PUSHED"
+  ],
+  [
+   87,
+   "Black Angus"
+  ],
+  [
+   88,
+   "DUAL B"
+  ],
+  [
+   89,
+   "TINY"
+  ],
+  [
+   90,
+   "CALIMTL"
+  ],
+  [
+   91,
+   "BLUESY"
+  ],
+  [
+   92,
+   "OR50"
+  ],
+  [
+   93,
+   "HEAVY"
+  ],
+  [
+   94,
+   "SUPR0"
+  ],
+  [
+   95,
+   "UGLY"
+  ],
+  [
+   96,
+   "ARCTIC"
+  ],
+  [
+   97,
+   "DZW"
+  ],
+  [
+   98,
+   "THICK"
+  ],
+  [
+   99,
+   "FAT120"
+  ],
+  [
+   100,
+   "BARBA"
+  ],
+  [
+   101,
+   "SHIMMER"
+  ],
+  [
+   102,
+   "SCOOPED"
+  ],
+  [
+   103,
+   "PRINCE"
+  ],
+  [
+   104,
+   "TWANG"
+  ],
+  [
+   105,
+   "VIOLET"
+  ],
+  [
+   106,
+   "LOFI"
+  ],
+  [
+   107,
+   "TROUBLE"
+  ],
+  [
+   108,
+   "KLON"
+  ],
+  [
+   109,
+   "KLON+"
+  ],
+  [
+   110,
+   "LANDER"
+  ],
+  [
+   111,
+   "OCDIST"
+  ],
+  [
+   112,
+   "FUZZZZ"
+  ],
+  [
+   113,
+   "BIGFUZ"
+  ],
+  [
+   114,
+   "PUSHD"
+  ],
+  [
+   115,
+   "BRUTFZ"
+  ],
+  [
+   116,
+   "CHOKED"
+  ],
+  [
+   117,
+   "DDMET"
+  ],
+  [
+   118,
+   "DEATHV"
+  ],
+  [
+   119,
+   "FULFD2"
+  ],
+  [
+   120,
+   "FULL70"
+  ],
+  [
+   121,
+   "VNTFUZ"
+  ],
+  [
+   122,
+   "DS TWO"
+  ],
+  [
+   123,
+   "HM TWO"
+  ],
+  [
+   124,
+   "MT TWO"
+  ],
+  [
+   125,
+   "OD ONE"
+  ],
+  [
+   126,
+   "PEACH"
+  ],
+  [
+   127,
+   "PLIM"
+  ],
+  [
+   128,
+   "RUSFUZ"
+  ],
+  [
+   129,
+   "DS ONE"
+  ],
+  [
+   130,
+   "SANDY"
+  ],
+  [
+   131,
+   "MT 2B"
+  ],
+  [
+   132,
+   "SHAKE"
+  ],
+  [
+   133,
+   "SPICE"
+  ],
+  [
+   134,
+   "FRYER"
+  ],
+  [
+   135,
+   "TONFUL"
+  ],
+  [
+   136,
+   "TRASH"
+  ],
+  [
+   137,
+   "CORN"
+  ],
+  [
+   138,
+   "808-1"
+  ],
+  [
+   139,
+   "808-2"
+  ],
+  [
+   140,
+   "BLEND"
+  ],
+  [
+   141,
+   "MATT"
+  ],
+  [
+   142,
+   "MASTER"
+  ],
+  [
+   143,
+   "GLORY"
+  ],
+  [
+   144,
+   "GUVFUL"
+  ],
+  [
+   145,
+   "BSS360"
+  ],
+  [
+   146,
+   "BSSHVY"
+  ],
+  [
+   147,
+   "BASSPA"
+  ],
+  [
+   148,
+   "BSSDRV"
+  ],
+  [
+   149,
+   "BSSGRT"
+  ]
+ ]
+}
