@@ -32,7 +32,7 @@ function render(){
   }
   $('position').textContent='BANCO '+bank(index)+' / '+slot(index);
   $('name').textContent=name(index);
-  $('mode').textContent=connection?'USB experimental':'Demonstração';
+  $('mode').textContent=(connection?'USB experimental':'Demonstração')+(models.has(index)?' · '+models.get(index):'');
   $('connect').textContent=connection?'Desconectar':'Conectar (USB)';
   $('connect-serial').disabled=!!connection||busy;
   $('connect').disabled=$('bank').disabled=$('reload').disabled=busy;
@@ -278,7 +278,7 @@ async function connect(mode='usb'){
     await reload();
   }catch(error){await current.close();throw error;}
 }
-setTimeout(()=>{try{initModelProbe();seedDefaultNames();initFamilies();initModelCatalog();}catch(error){console.error('init extra',error);}},0);
+setTimeout(()=>{try{initModelProbe();seedDefaultNames();seedDefaultModels();initFamilies();initModelCatalog();}catch(error){console.error('init extra',error);}},0);
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -417,6 +417,7 @@ function fillFamilyOptions(){
 }
 function initFamilies(){
   if($('family-panel')) return;
+  if(models.size) return; // ja temos o modelo real, a deducao nao e necessaria
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='family-panel';
@@ -482,6 +483,21 @@ function renderCatalog(){
     li.append(button);
     list.append(li);
   }
+}
+async function seedDefaultModels(){
+  if(models.size) return;
+  try{
+    const res=await fetch('./models-default.json',{cache:'no-cache'});
+    if(!res.ok) return;
+    const data=await res.json();
+    if(!Array.isArray(data?.models)) return;
+    for(const entry of data.models){
+      if(Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'&&validModelText(entry[1])){
+        models.set(entry[0],entry[1]);
+      }
+    }
+    if(models.size){ saveModels(); renderCatalog(); render(); document.getElementById('family-panel')?.remove(); }
+  }catch{}
 }
 function initModelCatalog(){
   if($('catalog-panel')) return;

@@ -1,0 +1,607 @@
+{
+ "format": "pedal-studio-models-default",
+ "version": 1,
+ "about": "Tone model de cada um dos 150 presets do TONEX Pedal, lido do proprio pedal",
+ "models": [
+  [
+   0,
+   "Dvd CJ11 Edge DA"
+  ],
+  [
+   1,
+   "Vox AC30 Chruch DA"
+  ],
+  [
+   2,
+   "CAE PT100 Hi-Gain DA"
+  ],
+  [
+   3,
+   "Matchless HC15"
+  ],
+  [
+   4,
+   "Matchless HC15"
+  ],
+  [
+   5,
+   "CAE PT100 Hi-Gain DA"
+  ],
+  [
+   6,
+   "CAE PT100 Clean DA"
+  ],
+  [
+   7,
+   "CAE PT100 Chruch DA"
+  ],
+  [
+   8,
+   "CAE PT100 Hi-Gain DA"
+  ],
+  [
+   9,
+   "Match HC30 Clean DA ok"
+  ],
+  [
+   10,
+   "Matchless HC15"
+  ],
+  [
+   11,
+   "Match HC30 Edge Ch2 DA ok"
+  ],
+  [
+   12,
+   "Vox AC30 Clean DA"
+  ],
+  [
+   13,
+   "Dvd CJ11 Crunch DA"
+  ],
+  [
+   14,
+   "DrZ Z Wreck"
+  ],
+  [
+   15,
+   "TSR MATCHBOX HC15 EF86 Drv 2"
+  ],
+  [
+   16,
+   "TSR MATCHBOX HC15 EF86 Drv 3"
+  ],
+  [
+   17,
+   "Matchless HC 15"
+  ],
+  [
+   18,
+   "Matchless Independence 35"
+  ],
+  [
+   19,
+   "Matchless Independence 35"
+  ],
+  [
+   20,
+   "Dlx Rvb Clean DA"
+  ],
+  [
+   21,
+   "Bogner GoldFinger"
+  ],
+  [
+   22,
+   "Bogner GoldFinger"
+  ],
+  [
+   23,
+   "TSR Bogy GFINGER OD 3"
+  ],
+  [
+   24,
+   "Bogner GoldFinger"
+  ],
+  [
+   25,
+   "TSR Bogy GFINGER 80s"
+  ],
+  [
+   26,
+   "Bogner Goldfinger 45"
+  ],
+  [
+   27,
+   "xMarshall JTM45 1966"
+  ],
+  [
+   28,
+   "Marshall Silver Jubilee 2555 87"
+  ],
+  [
+   29,
+   "Marshall Silver Jubilee 2555 87"
+  ],
+  [
+   30,
+   "Hiwatt DR504 Custom 50 1975"
+  ],
+  [
+   31,
+   "WwHiwatt DR504 Custom 50 1975"
+  ],
+  [
+   32,
+   "9Hiwatt DR504 Custom 50 1975"
+  ],
+  [
+   33,
+   "Suhr Badger 18"
+  ],
+  [
+   34,
+   "Suhr Badger 18"
+  ],
+  [
+   35,
+   "Suhr Badger 18"
+  ],
+  [
+   36,
+   "Matchless HC30"
+  ],
+  [
+   37,
+   "Matchless HC30"
+  ],
+  [
+   38,
+   "Matchless HC30"
+  ],
+  [
+   39,
+   "Matchless Independence 35"
+  ],
+  [
+   40,
+   "Matchless HC30"
+  ],
+  [
+   41,
+   "Matchless HC30"
+  ],
+  [
+   42,
+   "qcMatchless HC30"
+  ],
+  [
+   43,
+   "Matchless HC30"
+  ],
+  [
+   44,
+   "Matchless HC30"
+  ],
+  [
+   45,
+   "Matchless HC30"
+  ],
+  [
+   46,
+   "Matchless HC30"
+  ],
+  [
+   47,
+   "Matchless HC30"
+  ],
+  [
+   48,
+   "Two-Rock TS-1"
+  ],
+  [
+   49,
+   "Two-Rock TS-1"
+  ],
+  [
+   50,
+   "Two-Rock TS-1"
+  ],
+  [
+   51,
+   "Two-Rock TS-1"
+  ],
+  [
+   52,
+   "Two-Rock TS-1"
+  ],
+  [
+   53,
+   "Two-Rock TS-1"
+  ],
+  [
+   54,
+   "Two-Rock TS-1"
+  ],
+  [
+   55,
+   "Two-Rock TS-1"
+  ],
+  [
+   56,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   57,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   58,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   59,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   60,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   61,
+   "Two-Rock Traditional Clean"
+  ],
+  [
+   62,
+   "Matchless HC30"
+  ],
+  [
+   63,
+   "Marshall Super Lead HW59 100w"
+  ],
+  [
+   64,
+   "Fender Twin Amp 57"
+  ],
+  [
+   65,
+   "Fender 57 Bandmaster"
+  ],
+  [
+   66,
+   "Orange Tiny Terror"
+  ],
+  [
+   67,
+   "Marshall JMP 100W"
+  ],
+  [
+   68,
+   "Soundcity Custom Build Mark 3"
+  ],
+  [
+   69,
+   "Bogner Ecstasy 3534"
+  ],
+  [
+   70,
+   "Orange OR120"
+  ],
+  [
+   71,
+   "Mesa Boogie Dual Rectifier"
+  ],
+  [
+   72,
+   "Marshall JVM410HJS"
+  ],
+  [
+   73,
+   "Fender EVH 5150III 50w"
+  ],
+  [
+   74,
+   "Fender Blues Deluxe"
+  ],
+  [
+   75,
+   "Friedman Pink Taco PT20"
+  ],
+  [
+   76,
+   "Fender Twin Amp 57"
+  ],
+  [
+   77,
+   "PRS Archon 50"
+  ],
+  [
+   78,
+   "Mesa Boogie Triple Crown TC-100"
+  ],
+  [
+   79,
+   "Fender Hot Rod DeVille 212"
+  ],
+  [
+   80,
+   "Mesa Boogie 20/20 + Studio Pre"
+  ],
+  [
+   81,
+   "Bogner Ecstasy 3534"
+  ],
+  [
+   82,
+   "Mesa Boogie Maverick"
+  ],
+  [
+   83,
+   "DrZ Maz 18"
+  ],
+  [
+   84,
+   "Soundcity Custom Build Mark 3"
+  ],
+  [
+   85,
+   "Fender Super Reverb"
+  ],
+  [
+   86,
+   "Fender 57 Custom Deluxe"
+  ],
+  [
+   87,
+   "Marshall JCM 800"
+  ],
+  [
+   88,
+   "Mesa Boogie Dual Rectifier"
+  ],
+  [
+   89,
+   "Orange Dual Terror"
+  ],
+  [
+   90,
+   "Mesa Boogie Dual Rectifier 2ch"
+  ],
+  [
+   91,
+   "Fender Pro Junior"
+  ],
+  [
+   92,
+   "Orange OR50"
+  ],
+  [
+   93,
+   "Bogner Ecstasy 3534"
+  ],
+  [
+   94,
+   "Supro '50s"
+  ],
+  [
+   95,
+   "Fender Twin Reverb"
+  ],
+  [
+   96,
+   "PRS Archon 100"
+  ],
+  [
+   97,
+   "Dr.Z Z Wreck"
+  ],
+  [
+   98,
+   "Laney VC30"
+  ],
+  [
+   99,
+   "Orange OR120"
+  ],
+  [
+   100,
+   "Mezzabarba Mzero"
+  ],
+  [
+   101,
+   "Mesa Boogie 20/20 + Studio Pre"
+  ],
+  [
+   102,
+   "Fender EVH 5150III 50w"
+  ],
+  [
+   103,
+   "Fender 65 Princeton Reverb"
+  ],
+  [
+   104,
+   "Fender 57 Custom Deluxe"
+  ],
+  [
+   105,
+   "Mesa Boogie Dual Rectifier"
+  ],
+  [
+   106,
+   "Fender 65 Princeton Reverb"
+  ],
+  [
+   107,
+   "Marshall Super Bass 100W"
+  ],
+  [
+   108,
+   "Klon Centaur"
+  ],
+  [
+   109,
+   "Klon Centaur"
+  ],
+  [
+   110,
+   "Landgraff Dynamic Overdrive"
+  ],
+  [
+   111,
+   "Fulltone OCD"
+  ],
+  [
+   112,
+   "EHX Big Muff"
+  ],
+  [
+   113,
+   "EHX Big Muff"
+  ],
+  [
+   114,
+   "MXR Distortion +"
+  ],
+  [
+   115,
+   "GCI Brutalist JR"
+  ],
+  [
+   116,
+   "EHX Big Muff"
+  ],
+  [
+   117,
+   "DOD FX86B Death Metal"
+  ],
+  [
+   118,
+   "DOD FX86B Death Metal"
+  ],
+  [
+   119,
+   "Fulltone Full-Drive 2"
+  ],
+  [
+   120,
+   "Fulltone '70 BC-108C"
+  ],
+  [
+   121,
+   "EHX Graphic Fuzz Vintage"
+  ],
+  [
+   122,
+   "Boss DS-2 Dist1"
+  ],
+  [
+   123,
+   "Boss HM-2"
+  ],
+  [
+   124,
+   "Boss MT-2"
+  ],
+  [
+   125,
+   "Boss OD-1"
+  ],
+  [
+   126,
+   "Frantone Peach Fuzz"
+  ],
+  [
+   127,
+   "Fulltone Plimsoul"
+  ],
+  [
+   128,
+   "EHX Russian Big Muff"
+  ],
+  [
+   129,
+   "Boss DS-1"
+  ],
+  [
+   130,
+   "Boss FZ-5 Mod O"
+  ],
+  [
+   131,
+   "Boss MT-2"
+  ],
+  [
+   132,
+   "DOD Boneshaker"
+  ],
+  [
+   133,
+   "Boss DS-2 Dist2"
+  ],
+  [
+   134,
+   "Fryer Treble Booster Deluxe"
+  ],
+  [
+   135,
+   "Fulltone OCD"
+  ],
+  [
+   136,
+   "Boss MT-2"
+  ],
+  [
+   137,
+   "Cornish TB-83"
+  ],
+  [
+   138,
+   "Ibanez TS808"
+  ],
+  [
+   139,
+   "Ibanez TS808"
+  ],
+  [
+   140,
+   "Fender Blender"
+  ],
+  [
+   141,
+   "Boss MT-2"
+  ],
+  [
+   142,
+   "Marshall DriveMaster"
+  ],
+  [
+   143,
+   "JHS Morning Glory"
+  ],
+  [
+   144,
+   "Marshall The Guv'nor"
+  ],
+  [
+   145,
+   "Acoustic 360"
+  ],
+  [
+   146,
+   "Darkglass Microtubes X Ultra"
+  ],
+  [
+   147,
+   "Sansamp RBI"
+  ],
+  [
+   148,
+   "Darkglass Microtubes B7K"
+  ],
+  [
+   149,
+   "Darkglass Microtubes B7K"
+  ]
+ ]
+}
