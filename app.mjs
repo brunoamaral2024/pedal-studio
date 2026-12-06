@@ -452,12 +452,27 @@ function initModelProbe(){
 
   $('model-full').onclick=()=>run(async()=>{
     if(!connection) throw Error('Conecte a pedaleira primeiro.');
-    $('model-status').textContent='Lendo detalhes completos do preset atual (pode demorar)...';
-    const frame=await connection.request(details(index,1),0x303,30000);
+    const before=connection.received;
+    const timer=setInterval(()=>{
+      const kb=((connection.received-before)/1024).toFixed(1);
+      $('model-status').textContent='Lendo detalhes completos... '+kb+' KB recebidos';
+    },400);
+    let frame;
+    try{
+      try{
+        frame=await connection.request(details(index,1),0x303,45000);
+      }catch(error){
+        if(!(error instanceof ReplyTimeout)) throw error;
+        $('model-status').textContent='Sem resposta como 0x303; tentando como 0x304...';
+        frame=await connection.request(details(index,1),0x304,45000);
+      }
+    }finally{
+      clearInterval(timer);
+    }
     const strings=scanStrings(frame,3);
     modelData.length=0;
-    modelData.push({preset:index+1,slot:slotCode(index),bytes:frame.length,strings:scanStrings(frame,3),hex:toHex(frame,4096)});
-    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings (com offset e hex no export).';
+    modelData.push({preset:index+1,slot:slotCode(index),bytes:frame.length,strings,hex:toHex(frame,4096)});
+    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings (offset e hex no export).';
     renderModelList();
   });
 
