@@ -1,0 +1,11 @@
+{
+  "name": "pedal-studio",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Setlists (MIDI) + editor USB para o IK Multimedia TONEX Pedal",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node --test tests/core.test.mjs tests/midi.test.mjs tests/tonex.test.mjs"
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0b14" />
+    <meta name="description" content="Setlists e controle MIDI para o IK Multimedia TONEX Pedal, direto do celular." />
+    <title>Pedal Studio · TONEX</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./assets/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">PS</span>
+        <span class="brand-name">Pedal Studio</span>
+        <span class="brand-sub">TONEX Pedal</span>
+      </div>
+      <span id="conn-dot" class="dot" title="estado da conexão MIDI"></span>
+    </header>
+
+    <main id="app"></main>
+
+    <noscript>Este app precisa de JavaScript.</noscript>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

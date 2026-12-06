@@ -1,0 +1,38 @@
+Third-party licenses and attributions
+=====================================
+
+This project is an independent, unofficial editor for the IK Multimedia TONEX Pedal.
+TONEX® and TONEX Pedal are trademarks of IK Multimedia Production Srl.
+
+1. Builty / TonexOneController — Apache License 2.0
+   https://github.com/Builty/TonexOneController
+   Copyright (C) 2025 Greg Smith
+
+   Used for:
+   - the USB protocol of the large TONEX Pedal (USB device id, session byte, request/
+     state/preset/parameter frames), documented from source/main/usb_tonex.c and
+     source/main/usb_tonex_common.c
+   - the parameter index/range table (source/main/tonex_params.c, 109 parameters),
+     reproduced in parameters.mjs
+   - the MIDI CC map in setlist/src/midi.js
+   Full license text: licenses/Apache-2.0.txt
+
+2. acf1210 / TUSB — MIT
+   https://github.com/acf1210/TUSB
+   Original HDLC framing / CRC16 implementation that the protocol layer is based on.
+
+3. yvr-vibe / TXOne-Studio — MIT
+   https://github.com/yvr-vibe/txone-studio
+   Copyright (c) 2026 Sonny Min
+   Used as UX reference for a TONEX ONE browser editor; the `setlist/` directory
+   reuses its protocol and WebUSB transport structure (see setlist/README.md).
+   Full license text: licenses/MIT-txone-studio.txt
+
+4. vit3k / tonex_controller — reverse engineering notes of the TONEX USB protocol.
+   https://github.com/vit3k/tonex_controller
+
+Notes
+-----
+- The parameter names shown in the interface are a translation/adaptation of the
+  parameter descriptions in the sources above.
+- Trademarks and product names belong to their respective owners.

@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Pedal Studio | TONEX Pedal",
+  "short_name": "Pedal Studio",
+  "description": "Editor USB independente para o IK Multimedia TONEX Pedal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "background_color": "#141714",
+  "theme_color": "#141714",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
