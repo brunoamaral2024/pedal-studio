@@ -62,6 +62,17 @@ function send(method, params = {}) {
 await send('Runtime.enable');
 await send('Log.enable');
 
+const mode = process.argv[4];
+if (mode === 'mobile') {
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+  await sleep(300);
+}
+
 const logs = [];
 ws.addEventListener('message', (ev) => {
   const msg = JSON.parse(ev.data);
@@ -84,6 +95,14 @@ const result = await send('Runtime.evaluate', {
 
 console.log('RESULT:', JSON.stringify(result.result?.result?.value ?? result.result, null, 2));
 if (logs.length) console.log('LOGS:\n' + logs.join('\n'));
+
+const shot = process.argv[5];
+if (shot) {
+  const png = await send('Page.captureScreenshot', { format: 'png' });
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
+  console.log('screenshot:', shot);
+}
 
 ws.close();
 chrome.kill();
