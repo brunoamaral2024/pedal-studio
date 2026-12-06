@@ -448,6 +448,14 @@ function modelOf(frame){
   return at(2280,2292)||at(2236,2250);
 }
 function saveModels(){ save('pedal.models',[...models]); }
+function toBase64(bytes){
+  let binary='';
+  const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk){
+    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  }
+  return btoa(binary);
+}
 async function readPresetModel(value){
   const frame=await connection.request(details(value,1),0x303,30000);
   const model=modelOf(frame);
@@ -506,7 +514,7 @@ function initModelCatalog(){
   panel.id='catalog-panel';
   panel.innerHTML='<h2>Modelos (lido do pedal) - build 9</h2>'+
     '<p>Agora sim: le o preset completo (30 KB) e extrai o tone model de verdade. Cada leitura leva ~2 s.</p>'+
-    '<div class="actions"><button id="catalog-export">Exportar modelos</button><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
+    '<div class="actions"><button id="catalog-export">Exportar modelos</button><button id="catalog-save-full">Salvar preset completo</button><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
     '<p id="catalog-status" aria-live="polite"></p><label for="catalog-select">Modelo</label><select id="catalog-select"></select><ul id="catalog-list"></ul>';
   $('library-view').append(panel);
   $('catalog-select').onchange=renderCatalog;
@@ -552,6 +560,30 @@ function initModelCatalog(){
       saveModels();renderCatalog();
       $('catalog-status').textContent='Leitura encerrada: '+done+' presets, '+models.size+' modelos.';
     }
+  });
+
+  $('catalog-save-full').onclick=()=>run(async()=>{
+    if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    $('catalog-status').textContent='Lendo preset completo para backup...';
+    const frame=await connection.request(details(index,1),0x303,30000);
+    const data={
+      format:'pedal-studio-full-preset',
+      version:1,
+      preset:index+1,
+      slot:slotCode(index),
+      name:name(index),
+      model:models.get(index)||'',
+      bytes:frame.length,
+      readAt:new Date().toISOString(),
+      base64:toBase64(frame)
+    };
+    const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='preset-completo-'+String(index+1).padStart(3,'0')+'-'+slotCode(index)+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    $('catalog-status').textContent='Backup completo salvo: '+frame.length+' bytes ('+(models.get(index)||'modelo desconhecido')+').';
   });
 
   $('catalog-stop').onclick=()=>{catalogStop=true;};
@@ -685,11 +717,12 @@ function renderLibrary(){
   $('scan-all').disabled=busy||!connection;
   $('stop-scan').hidden=!scanning;
   for(let i=0;i<150;i++){
+    const modelText=models.get(i)||'';
     if(($('favorites-only').checked&&!favorites.has(i))||
-      !normalize(slotCode(i)+' '+name(i)).includes(search)) continue;
+      !normalize(slotCode(i)+' '+name(i)+' '+modelText).includes(search)) continue;
     const row=document.createElement('li');
     const open=document.createElement('button');
-    open.textContent=slotCode(i)+' · '+name(i);
+    open.textContent=slotCode(i)+' · '+name(i)+((models.get(i))?'  —  '+models.get(i):'');
     open.disabled=busy;
     open.onclick=()=>run(async()=>{await load(i,true);switchView('editor');});
     const star=document.createElement('button');
@@ -811,7 +844,7 @@ $('midi-reference').ontoggle=()=>{if($('midi-reference').open) renderMidi();};
 function presetSnapshot(){
   const values=[];
   for(let id=0;id<109;id++) values.push(id in parameters?Number(currentValue(id)):null);
-  return {format:'pedal-studio-preset',version:1,preset:index,name:name(index),savedAt:new Date().toISOString(),values};
+  return {format:'pedal-studio-preset',version:2,preset:index,name:name(index),model:models.get(index)||'',savedAt:new Date().toISOString(),values};
 }
 function downloadPreset(){
   const file=new Blob([JSON.stringify(presetSnapshot(),null,2)+'\n'],{type:'application/json'});
