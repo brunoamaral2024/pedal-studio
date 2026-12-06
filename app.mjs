@@ -278,8 +278,7 @@ async function connect(mode='usb'){
     await reload();
   }catch(error){await current.close();throw error;}
 }
-initModelProbe();
-seedDefaultNames();
+setTimeout(()=>{try{initModelProbe();seedDefaultNames();initFamilies();}catch(error){console.error('init extra',error);}},0);
 $('connect').onclick=()=>run(()=>connect('usb'));
 $('connect-serial').onclick=()=>run(()=>connect('serial'));
 $('reload').onclick=()=>run(reload);
@@ -350,6 +349,7 @@ async function seedDefaultNames(){
     }
     if(names.size) save('pedal.names',[...names]);
     render();
+    fillFamilyOptions();
   }catch{}
 }
 function renderModelList(){
@@ -367,6 +367,64 @@ function renderModelList(){
     li.append(small);
     list.append(li);
   }
+}
+const MODIFIERS=new Set(('clean crunch edge lead drive drv od od1 od2 od3 od5 dimed cl bal cab cab2 bri thn di ir da ch ch1 ch2 ch3 solo push push1 push2 80s warm wrm 808 gain full fat thin bright dark new ok on off').split(' '));
+function familyOf(label){
+  const tokens=String(label).replace(/[^A-Za-z0-9+\- ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  const kept=[];
+  for(const token of tokens){
+    if(MODIFIERS.has(token.toLowerCase())) continue;
+    kept.push(token);
+    if(kept.length>=2) break;
+  }
+  return (kept.length?kept.join(' '):label).trim();
+}
+function families(){
+  const map=new Map();
+  for(let i=0;i<150;i++){
+    const label=names.get(i)||('Preset '+(i+1));
+    const key=familyOf(label);
+    if(!map.has(key)) map.set(key,[]);
+    map.get(key).push(i);
+  }
+  return [...map.entries()].sort((a,b)=>b[1].length-a[1].length);
+}
+function renderFamilies(){
+  const box=$('family-list');
+  if(!box) return;
+  const key=$('family-select').value;
+  box.replaceChildren();
+  const entry=families().find(([k])=>k===key);
+  if(!entry) return;
+  for(const value of entry[1]){
+    const li=document.createElement('li');
+    const button=document.createElement('button');
+    button.textContent=slotCode(value)+' - '+(names.get(value)||('Preset '+(value+1)));
+    button.onclick=()=>run(async()=>{await load(value,true);switchView('editor');});
+    li.append(button);
+    box.append(li);
+  }
+}
+function fillFamilyOptions(){
+  const select=$('family-select');
+  if(!select) return;
+  const current=select.value;
+  select.replaceChildren();
+  for(const [key,values] of families()) select.add(new Option(key+' ('+values.length+')',key));
+  if(current) select.value=current;
+  renderFamilies();
+}
+function initFamilies(){
+  if($('family-panel')) return;
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.id='family-panel';
+  panel.innerHTML='<h2>Modelos (deduzido do nome)</h2>'+
+    '<p>O pedal nao informa o tone model no resumo do preset. Esta lista agrupa os 150 presets pela familia deduzida do nome (ex.: MTCH HD30, TRCK OD50). Use como atalho para achar timbres parecidos.</p>'+
+    '<label for="family-select">Familia</label><select id="family-select"></select><ul id="family-list"></ul>';
+  $('library-view').append(panel);
+  $('family-select').onchange=renderFamilies;
+  fillFamilyOptions();
 }
 function initModelProbe(){
   if($('model-panel')) return;
