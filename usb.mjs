@@ -104,11 +104,12 @@ async function openWebUSB() {
         controlInterface: control.interfaceNumber,
       },
       async read() {
-        const result = await device.transferIn(input.endpointNumber, input.packetSize || 64);
+        // buffer grande: o preset completo tem ~30 KB e o pacote do CDC e 64 bytes
+        const result = await device.transferIn(input.endpointNumber, 16384);
         if (result.status !== 'ok') throw Error(`Falha na leitura USB (${result.status}).`);
         return result.data?.byteLength
           ? new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength)
-          : null;
+          : new Uint8Array(0);
       },
       async write(bytes) {
         const result = await device.transferOut(output.endpointNumber, bytes);

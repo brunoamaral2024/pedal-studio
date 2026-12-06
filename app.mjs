@@ -460,11 +460,11 @@ function initModelProbe(){
     let frame;
     try{
       try{
-        frame=await connection.request(details(index,1),0x303,45000);
+        frame=await connection.request(details(index,1),0x303,90000);
       }catch(error){
         if(!(error instanceof ReplyTimeout)) throw error;
         $('model-status').textContent='Sem resposta como 0x303; tentando como 0x304...';
-        frame=await connection.request(details(index,1),0x304,45000);
+        frame=await connection.request(details(index,1),0x304,90000);
       }
     }finally{
       clearInterval(timer);
