@@ -335,6 +335,7 @@ for(const side of ['A','B']){
 const slotCode=value=>bank(value)+slot(value);
 let refreshChocolatePresets;
 const modelData=[];
+let liveTap=null;
 async function seedDefaultNames(){
   if(names.size) return;
   try{
@@ -453,6 +454,7 @@ function initModelProbe(){
   $('model-full').onclick=()=>run(async()=>{
     if(!connection) throw Error('Conecte a pedaleira primeiro.');
     const tap={bytes:[],total:0};
+    liveTap=tap;
     const original=connection.transport.read.bind(connection.transport);
     connection.transport.read=async()=>{
       const chunk=await original();
@@ -470,12 +472,12 @@ function initModelProbe(){
     let frame=null, error=null;
     try{
       try{
-        frame=await connection.request(details(index,1),0x303,90000);
+        frame=await connection.request(details(index,1),0x303,30000);
       }catch(first){
         if(!(first instanceof ReplyTimeout)) throw first;
         error='sem resposta como 0x303';
         try{
-          frame=await connection.request(details(index,1),0x304,60000);
+          frame=await connection.request(details(index,1),0x304,20000);
           error=null;
         }catch(second){
           if(!(second instanceof ReplyTimeout)) throw second;
@@ -485,6 +487,7 @@ function initModelProbe(){
     }finally{
       clearInterval(timer);
       connection.transport.read=original;
+      liveTap=null;
     }
     const delims=tap.bytes.filter(byte=>byte===126).length;
     const strings=frame?scanStrings(frame,3):[];
@@ -505,7 +508,14 @@ function initModelProbe(){
     renderModelList();
   });
   $('model-export').onclick=()=>{
-    const blob=new Blob([JSON.stringify({geradoEm:new Date().toISOString(),dados:modelData},null,2)],{type:'application/json'});
+    const live=liveTap?{
+      capturaAoVivo:true,
+      bytes:liveTap.total,
+      hexHead:liveTap.bytes.length?toHex(Uint8Array.from(liveTap.bytes.slice(0,2048))):null,
+      hexTail:liveTap.bytes.length?toHex(Uint8Array.from(liveTap.bytes.slice(-2048))):null,
+      marcadores7e:liveTap.bytes.filter(byte=>byte===126).length
+    }:null;
+    const blob=new Blob([JSON.stringify({geradoEm:new Date().toISOString(),aoVivo:live,dados:modelData},null,2)],{type:'application/json'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(blob);
     link.download='pedal-studio-tone-models.json';
