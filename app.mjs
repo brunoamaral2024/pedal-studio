@@ -488,7 +488,7 @@ function initModelCatalog(){
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='catalog-panel';
-  panel.innerHTML='<h2>Modelos (lido do pedal)</h2>'+
+  panel.innerHTML='<h2>Modelos (lido do pedal) - build 9</h2>'+
     '<p>Agora sim: le o preset completo (30 KB) e extrai o tone model de verdade. Cada leitura leva ~2 s.</p>'+
     '<div class="actions"><button id="catalog-export">Exportar modelos</button><button id="catalog-one">Ler modelo do preset atual</button><button id="catalog-bank">Ler modelo do banco</button><button id="catalog-all">Ler os 150 modelos</button><button id="catalog-stop" hidden>Parar</button></div>'+
     '<p id="catalog-status" aria-live="polite"></p><label for="catalog-select">Modelo</label><select id="catalog-select"></select><ul id="catalog-list"></ul>';
@@ -540,7 +540,7 @@ function initModelCatalog(){
 
   $('catalog-stop').onclick=()=>{catalogStop=true;};
   $('catalog-export').onclick=()=>{
-    const data={geradoEm:new Date().toISOString(),modelos:[...models],debug:modelDebug};
+    const data={geradoEm:new Date().toISOString(),build:9,modelos:[...models],debug:modelDebug};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
     const link=document.createElement('a');
     link.href=URL.createObjectURL(blob);
