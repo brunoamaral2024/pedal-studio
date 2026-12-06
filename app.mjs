@@ -452,30 +452,58 @@ function initModelProbe(){
 
   $('model-full').onclick=()=>run(async()=>{
     if(!connection) throw Error('Conecte a pedaleira primeiro.');
+    const tap={bytes:[],total:0};
+    const original=connection.transport.read.bind(connection.transport);
+    connection.transport.read=async()=>{
+      const chunk=await original();
+      if(chunk&&chunk.length){
+        tap.total+=chunk.length;
+        for(const byte of chunk){ if(tap.bytes.length<40000) tap.bytes.push(byte); }
+      }
+      return chunk;
+    };
     const before=connection.received;
     const timer=setInterval(()=>{
       const kb=((connection.received-before)/1024).toFixed(1);
       $('model-status').textContent='Lendo detalhes completos... '+kb+' KB recebidos';
     },400);
-    let frame;
+    let frame=null, error=null;
     try{
       try{
         frame=await connection.request(details(index,1),0x303,90000);
-      }catch(error){
-        if(!(error instanceof ReplyTimeout)) throw error;
-        $('model-status').textContent='Sem resposta como 0x303; tentando como 0x304...';
-        frame=await connection.request(details(index,1),0x304,90000);
+      }catch(first){
+        if(!(first instanceof ReplyTimeout)) throw first;
+        error='sem resposta como 0x303';
+        try{
+          frame=await connection.request(details(index,1),0x304,60000);
+          error=null;
+        }catch(second){
+          if(!(second instanceof ReplyTimeout)) throw second;
+          error+=' e nem como 0x304';
+        }
       }
     }finally{
       clearInterval(timer);
+      connection.transport.read=original;
     }
-    const strings=scanStrings(frame,3);
+    const delims=tap.bytes.filter(byte=>byte===126).length;
+    const strings=frame?scanStrings(frame,3):[];
     modelData.length=0;
-    modelData.push({preset:index+1,slot:slotCode(index),bytes:frame.length,strings,hex:toHex(frame,4096)});
-    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings (offset e hex no export).';
+    modelData.push({
+      preset:index+1,
+      slot:slotCode(index),
+      bytes:tap.total,
+      error,
+      delimitadores:tap.bytes.length?delims:null,
+      strings,
+      hexHead:tap.bytes.length?toHex(Uint8Array.from(tap.bytes.slice(0,2048))):null,
+      hexTail:tap.bytes.length?toHex(Uint8Array.from(tap.bytes.slice(-2048))):null
+    });
+    $('model-status').textContent=frame
+      ? 'Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings (offset e hex no export).'
+      : 'Falhou ('+error+'): '+tap.total+' bytes, '+delims+' marcadores 0x7e. Exporte o diagnostico.';
     renderModelList();
   });
-
   $('model-export').onclick=()=>{
     const blob=new Blob([JSON.stringify({geradoEm:new Date().toISOString(),dados:modelData},null,2)],{type:'application/json'});
     const link=document.createElement('a');
