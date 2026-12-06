@@ -42,6 +42,23 @@ export const hello=[185,3,0,130,4,0,128,16,1,185,2,2,16];
 export const state=[185,3,0,130,6,0,128,16,3,185,2,129,1,2,16];
 export const select=index=>[185,3,129,1,2,130,4,0,128,16,3,185,2,...address(index),0];
 export const details=(index,full=0)=>[185,3,129,0,2,130,6,0,128,16,3,185,4,16,1,...address(index),full?1:0];
+export function scanStrings(bytes,min=3){
+  const out=[];let start=-1;const dec=new TextDecoder();
+  for(let i=0;i<=bytes.length;i++){
+    const b=bytes[i];
+    const printable=i<bytes.length&&b>=32&&b<=126;
+    if(printable){ if(start<0) start=i; }
+    else if(start>=0){
+      if(i-start>=min) out.push({o:start,s:dec.decode(bytes.subarray(start,i))});
+      start=-1;
+    }
+  }
+  return out;
+}
+export function toHex(bytes,max=4096){
+  const head=bytes.subarray(0,Math.min(max,bytes.length));
+  return Array.from(head,(b)=>b.toString(16).padStart(2,'0')).join(' ');
+}
 export function stringsOf(bytes,min=4){const out=[];let cur=[];const dec=new TextDecoder();for(const b of bytes){if(b>=32&&b<=126){cur.push(b);}else{if(cur.length>=min)out.push(dec.decode(Uint8Array.from(cur)));cur=[];}}if(cur.length>=min)out.push(dec.decode(Uint8Array.from(cur)));return out;}
 export function parameter(index,value){
   const number=new DataView(new ArrayBuffer(4));

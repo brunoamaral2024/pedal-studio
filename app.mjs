@@ -1,4 +1,4 @@
-import {hello,state,select,details,parameter,parsePreset,stringsOf} from './protocol.mjs?v=10';
+import {hello,state,select,details,parameter,parsePreset,stringsOf,scanStrings,toHex} from './protocol.mjs?v=10';
 import {openTransport,Connection,ReplyTimeout} from './usb.mjs?v=10';
 import {groups,parameters} from './parameters.mjs?v=11';
 import {names,favorites,songs,save,normalize,validSlot} from './library.mjs?v=10';
@@ -362,7 +362,7 @@ function renderModelList(){
     strong.textContent=entry.slot+' - '+entry.preset;
     li.append(strong);
     const small=document.createElement('div');
-    small.textContent=entry.summary.length?entry.summary.join(' | '):'(nenhuma string encontrada)';
+    small.textContent=entry.strings.length?entry.strings.map(x=>x.s).join(' | '):'(nenhuma string encontrada)';
     small.style.opacity='.75';
     li.append(small);
     list.append(li);
@@ -386,7 +386,7 @@ function initModelProbe(){
     for(let i=first;i<first+3;i++){
       $('model-status').textContent='Lendo preset '+(i+1)+'...';
       const frame=await connection.request(details(i),0x304);
-      modelData.push({preset:i+1,slot:slotCode(i),summary:stringsOf(frame)});
+      modelData.push({preset:i+1,slot:slotCode(i),bytes:frame.length,strings:scanStrings(frame,3),hex:toHex(frame,1024)});
     }
     $('model-status').textContent='Lido. Compare as strings com o nome que aparece no display do pedal.';
     renderModelList();
@@ -396,10 +396,10 @@ function initModelProbe(){
     if(!connection) throw Error('Conecte a pedaleira primeiro.');
     $('model-status').textContent='Lendo detalhes completos do preset atual (pode demorar)...';
     const frame=await connection.request(details(index,1),0x303,30000);
-    const strings=stringsOf(frame,3);
+    const strings=scanStrings(frame,3);
     modelData.length=0;
-    modelData.push({preset:index+1,slot:slotCode(index),summary:strings});
-    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings.';
+    modelData.push({preset:index+1,slot:slotCode(index),bytes:frame.length,strings:scanStrings(frame,3),hex:toHex(frame,4096)});
+    $('model-status').textContent='Detalhes completos: '+frame.length+' bytes, '+strings.length+' strings (com offset e hex no export).';
     renderModelList();
   });
 
