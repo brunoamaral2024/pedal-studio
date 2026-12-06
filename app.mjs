@@ -427,20 +427,24 @@ function initFamilies(){
   $('family-select').onchange=renderFamilies;
   fillFamilyOptions();
 }
-const models=new Map((read('pedal.models',[])||[]).filter(entry=>Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'));
+const MODEL_ALLOWED=/^[A-Za-z0-9 ().+\-/&']+$/;
+const validModelText=text=>!!text&&text!=='None'&&text.length>=4&&text.length<=60&&/[A-Za-z]{2}/.test(text)&&MODEL_ALLOWED.test(text);
+const models=new Map((read('pedal.models',[])||[]).filter(entry=>Array.isArray(entry)&&validSlot(entry[0])&&typeof entry[1]==='string'&&validModelText(entry[1])));
 let catalogScanning=false,catalogStop=false;
 const modelDebug=[];
 const cleanText=value=>String(value).replace(/^[^A-Za-z0-9]+/,'').trim();
+// O nome do tone model fica em offset fixo no preset completo: 2284 (nome)
+// e 2240 (mesmo nome com o marcador). Os campos anteriores (instrumento,
+// corpo, captador, None x N) tem tamanho fixo, entao o offset nao varia.
 function modelOf(frame){
   const list=scanStrings(frame,3).map(item=>({o:item.o,text:cleanText(item.s)}));
-  for(let i=0;i<list.length-1;i++){
-    const first=list[i], second=list[i+1];
-    if(!first.text||first.text==='None') continue;
-    if(second.text!==first.text) continue;
-    const gap=second.o-first.o;
-    if(gap>8&&gap<200) return first.text;
-  }
-  return '';
+  const at=(lo,hi)=>{
+    for(const item of list){
+      if(item.o>=lo&&item.o<=hi&&validModelText(item.text)) return item.text;
+    }
+    return '';
+  };
+  return at(2280,2292)||at(2236,2250);
 }
 function saveModels(){ save('pedal.models',[...models]); }
 async function readPresetModel(value){
@@ -551,7 +555,7 @@ function initModelProbe(){
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='model-panel';
-  panel.innerHTML='<h2>Tone models (beta) - build 8</h2>'+
+  panel.innerHTML='<h2>Tone models (beta) - build 9</h2>'+
     '<p>O pedal nao tem lista de modelos: cada preset carrega o modelo dentro. Esta sonda le os detalhes de um preset e mostra as strings que vem junto, para descobrirmos o nome do tone model.</p>'+
     '<div class="actions"><button id="model-bank">Ler strings do banco</button><button id="model-full">Ler detalhes completos (30 KB)</button><button id="model-export">Exportar diagnostico</button></div>'+
     '<p id="model-status"></p><ul id="model-list"></ul>';
@@ -865,3 +869,5 @@ $('install').onclick=async()=>{
 };
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
+
+window.__pedalStudio={modelOf,validModelText};
