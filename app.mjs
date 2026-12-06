@@ -432,7 +432,7 @@ function initModelProbe(){
   const panel=document.createElement('section');
   panel.className='panel';
   panel.id='model-panel';
-  panel.innerHTML='<h2>Tone models (beta)</h2>'+
+  panel.innerHTML='<h2>Tone models (beta) - build 5</h2>'+
     '<p>O pedal nao tem lista de modelos: cada preset carrega o modelo dentro. Esta sonda le os detalhes de um preset e mostra as strings que vem junto, para descobrirmos o nome do tone model.</p>'+
     '<div class="actions"><button id="model-bank">Ler strings do banco</button><button id="model-full">Ler detalhes completos (30 KB)</button><button id="model-export">Exportar diagnostico</button></div>'+
     '<p id="model-status"></p><ul id="model-list"></ul>';
