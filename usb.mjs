@@ -228,7 +228,13 @@ export class Connection {
           const wireType =
             tag === 129 || tag === 130 ? bytes[3] | (bytes[4] << 8) : tag === 128 ? bytes[3] : tag;
           // variantes de firmware usam 0x201/0x204 para o mesmo payload
-          const type = wireType === 0x201 || wireType === 0x204 ? wireType + 0x100 : wireType;
+          // 0x201/0x204/0x203 sao variantes de firmware para estado/resumo/detalhes completos
+          const type =
+            wireType === 0x201 || wireType === 0x204
+              ? wireType + 0x100
+              : wireType === 0x203
+                ? 0x303
+                : wireType;
           this.lastType = wireType;
           if (this.pending?.type === type) {
             const { resolve } = this.pending;
